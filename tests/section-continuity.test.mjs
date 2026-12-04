@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {parse} from '../vendor/seismo-mseed.js';
 import {analyze,select} from '../src/seismic.js';
-import {channels,createState,generatePhrase,version} from '../src/phrase-score.mjs';
+import {channels,createState,generatePhrase,version,repeatWindow} from '../src/phrase-score.mjs';
 import * as previous from '../src/phrase-score-2.0.0.mjs';
+import * as previous201 from '../src/phrase-score-2.0.1.mjs';
 import {encodeProof,verifyProof} from '../src/proof.js';
 import {EarthAudio} from '../src/audio.js';
 
@@ -27,7 +28,7 @@ const inputs=rows=>rows.map(({id,normal,sha256,windowStart})=>({id,normal,sha256
 for(const channel of channels) {
   test(channel+' keeps a lead, meter and theme through complete sections and seismic updates',()=>{
     let state=createState(101,channel),seconds=0,previousEnd=0,lastBpm=null,previousSection;
-    const sections=[];
+    const sections=[], used=new Map();
     let maxGap=0,bedOverlap=0,texture;
     const total=86400;
     while(seconds<total) {
@@ -37,10 +38,16 @@ for(const channel of channels) {
       const {phrase}=result;
       if(phrase.section!==previousSection) {
         if(previousSection)sections.push(seconds-texture.start);
-        texture={start:seconds,lead:phrase.lead,mode:phrase.mode,theme:phrase.theme,meter:phrase.plan[0].beatGroups};
+        const recipe=result.state.form.key;
+        if(used.has(recipe))assert.ok(seconds-used.get(recipe)>=repeatWindow-.01);
+        used.set(recipe,seconds);
+        texture={start:seconds,lead:phrase.lead,mode:phrase.mode,theme:phrase.theme,style:phrase.style,tonic:phrase.tonic,rhythm:phrase.rhythm,meter:phrase.plan[0].beatGroups};
         previousSection=phrase.section;
       }
       assert.equal(phrase.lead,texture.lead);
+      assert.equal(phrase.style,texture.style);
+      assert.equal(phrase.tonic,texture.tonic);
+      assert.equal(phrase.rhythm,texture.rhythm);
       assert.equal(phrase.mode,texture.mode);
       assert.deepEqual(phrase.theme,texture.theme);
       if(channel==='traditional'||channel==='bouzouki') assert.equal(phrase.lead,channel==='traditional'?'clarinet':'bouzouki');
@@ -61,15 +68,14 @@ for(const channel of channels) {
       assert.ok(phrase.notes.some(note=>note.instrument!==phrase.lead));
       if(result.state.bar===result.state.form.bars) {
         const lastLead=phrase.notes.filter(note=>note.instrument===phrase.lead).at(-1);
-        assert.equal(lastLead.pitch%12,result.state.channel==='ambient'||result.state.channel==='bouzouki'?2:
-          result.state.channel==='symphony'?0:result.state.channel==='space'?9:7);
+        assert.equal(lastLead.pitch%12,result.state.form.tonic%12);
         bedOverlap++;
       }
       seconds+=phrase.duration;
       state=result.state;
     }
     assert.ok(sections.length>200&&bedOverlap>=sections.length);
-    assert.ok(Math.min(...sections)>=120&&Math.max(...sections)<=300);
+    assert.ok(Math.min(...sections)>=180&&Math.max(...sections)<=300);
     assert.ok(maxGap<.025,'Unexpected score gap: '+maxGap);
     console.log(channel,'24h section range',Math.min(...sections).toFixed(1),Math.max(...sections).toFixed(1),'s; score gap',maxGap.toFixed(3),'s');
   });
@@ -118,8 +124,8 @@ test('measurement refresh keeps the committed timeline and does not extend late 
   delete globalThis.document;
 });
 
-test('current and 2.0.0 phrase evidence still verify from original miniSEED',async()=>{
-  for(const engine of [{createState,generatePhrase,version},previous]) {
+test('current, 2.0.1 and 2.0.0 phrase evidence still verify from original miniSEED',async()=>{
+  for(const engine of [{createState,generatePhrase,version},previous201,previous]) {
     const rows=snapshots[0];
     const before=engine.createState(516,'traditional');
     const chosen=inputs(rows);

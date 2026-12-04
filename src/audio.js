@@ -17,7 +17,7 @@ export class EarthAudio {
   constructor(onChange) {
     this.onChange=onChange;
     this.rows=[];this.produced=[];this.activity=[];
-    this.bank=new Map();this.layers=new Set();this.pending=[];
+    this.bank=new Map();this.layers=new Set();this.pending=[];this.channelStates=new Map();
     this.channel='ambient';this.volume=.7;this.muted=false;this.bufferSeconds=150;
     this.playing=false;this.token=0;this.initialSeed=crypto.getRandomValues(new Uint32Array(1))[0];
     this.quality='samples';this.savedWindow=48;
@@ -117,7 +117,7 @@ export class EarthAudio {
     const signature=rows.map(row=>[row.id,row.windowStart,row.sha256].join(':')).join(',');
     if(signature===this.signature) return;
     this.signature=signature;this.rows=rows;
-    if(!this.layer&&this.playing&&this.activeChannel===this.channel&&rows.length) this.transition(.28,false);
+    if(!this.layer&&this.playing&&this.activeChannel===this.channel&&rows.length) this.transition(.28);
     if(this.layer) {
       this.queue=[]; // The generated reserve is uncommitted. Keep audible notes and committed musical state.
       this.fill();
@@ -151,7 +151,7 @@ export class EarthAudio {
     this.onChange(this.rows.length?'playing':'waitingData');
     this.tick();
   }
-  transition(fade=.95, preserve=true) {
+  transition(fade=.95) {
     const now=this.context.currentTime;
     if(this.layer) this.release(this.layer,fade);
     const layer={dry:this.context.createGain(),wet:this.context.createGain(),nodes:new Set()};
@@ -160,8 +160,11 @@ export class EarthAudio {
     }
     this.layer=layer;this.layers.add(layer);
     this.queue=[];this.pending=[];this.next=now+.10;
-    const seed=this.state?.seed??this.initialSeed;
-    if(!preserve||this.state?.channel!==this.channel)this.state=createState(seed,this.channel);
+    if(this.state?.channel!==this.channel) {
+      if(this.state) this.channelStates.set(this.state.channel,this.state);
+      this.state=this.channelStates.get(this.channel)??createState(this.initialSeed,this.channel);
+      this.channelStates.delete(this.channel);
+    }
   }
   release(layer,fade=.25) {
     const stop=this.context.currentTime+fade;
@@ -175,7 +178,7 @@ export class EarthAudio {
     this.setRows([]);this.activity=[];
     if(this.layer&&this.playing) {
       this.release(this.layer,.28);
-      this.layer=null;this.pending=[];this.queue=[];this.state=null;
+      this.layer=null;this.pending=[];this.queue=[];
       this.onChange('waitingData');
     }
   }

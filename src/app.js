@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import {EarthAudio} from './audio.js?v=2.0.1';
+import {EarthAudio} from './audio.js?v=2.0.2';
 import {Globe} from './globe.js';
-import {STYLE} from './channel-info.js?v=2.0.1';
-import {encodeProof,verifyProof} from './proof.js?v=2.0.1';
+import {STYLE} from './channel-info.js?v=2.0.2';
+import {encodeProof,verifyProof} from './proof.js?v=2.0.2';
 import {mountSupport} from './support.js';
 
 const root=new URL('../',import.meta.url);
-const words=await fetch(new URL('words.json?v=2.0.1',import.meta.url)).then(response=>response.json());
+const words=await fetch(new URL('words.json?v=2.0.2',import.meta.url)).then(response=>response.json());
 const by=id=>document.getElementById(id);
 let lang=document.documentElement.lang==='en'?'en':'el';
 const word=key=>words[key]?.[lang==='en'?1:0]||key;

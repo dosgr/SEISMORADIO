@@ -1,0 +1,1077 @@
+{
+  "source": "Verified archived miniSEED, including quiet and elevated Samos observations",
+  "testClock": "accelerated musical time",
+  "seed": 101,
+  "peakRSSKiB": 102504,
+  "channels": {
+    "ambient": {
+      "before": {
+        "forms": 433,
+        "verifiedDistinctCombinations": 16,
+        "scoreFingerprints": 433,
+        "styles": [
+          "measured"
+        ],
+        "modes": [
+          "dorian",
+          "major",
+          "minor"
+        ],
+        "tonics": [
+          50
+        ],
+        "meters": [
+          "1+1+1+1"
+        ],
+        "moods": [],
+        "majorPct": 7.62,
+        "brightPct": 7.62,
+        "shortestSeconds": 152.91,
+        "longestSeconds": 249.34,
+        "minRepeatSeconds": 154.68,
+        "maximumScoreGapMs": 0,
+        "peakMemory": 0,
+        "first24h": {
+          "forms": 433,
+          "verifiedDistinctCombinations": 16,
+          "scoreFingerprints": 433,
+          "styles": [
+            "measured"
+          ],
+          "modes": [
+            "dorian",
+            "major",
+            "minor"
+          ],
+          "tonics": [
+            50
+          ],
+          "meters": [
+            "1+1+1+1"
+          ],
+          "moods": [],
+          "majorPct": 7.62,
+          "brightPct": 7.62,
+          "shortestSeconds": 152.91,
+          "longestSeconds": 249.34,
+          "minRepeatSeconds": 154.68,
+          "maximumScoreGapMs": 0,
+          "peakMemory": 0
+        },
+        "wallMs": 144,
+        "cpuMs": 215,
+        "modeCounts": {
+          "dorian": 299,
+          "minor": 101,
+          "major": 33
+        },
+        "styleCounts": {
+          "measured": 433
+        }
+      },
+      "after": {
+        "forms": 4421,
+        "verifiedDistinctCombinations": 3748,
+        "scoreFingerprints": 4421,
+        "styles": [
+          "dark-drone",
+          "glassy-atmosphere",
+          "minimal-mosaic",
+          "moonlit-strings",
+          "nocturne",
+          "soft-folk",
+          "still-water"
+        ],
+        "modes": [
+          "dorian",
+          "harmonic",
+          "hirajoshi",
+          "lydian",
+          "major",
+          "melodic",
+          "minor",
+          "mixolydian",
+          "pentEpirus",
+          "pentMajor",
+          "pentMinor",
+          "phrygian"
+        ],
+        "tonics": [
+          45,
+          47,
+          48,
+          50,
+          52,
+          53,
+          55
+        ],
+        "meters": [
+          "1+1+1",
+          "1+1+1+1",
+          "1+1.5",
+          "1.5+1+1",
+          "1.5+1.5"
+        ],
+        "moods": [
+          "calm",
+          "cheerful",
+          "dramatic",
+          "dynamic",
+          "melancholic",
+          "mysterious",
+          "nostalgic"
+        ],
+        "majorPct": 3.39,
+        "brightPct": 26.03,
+        "shortestSeconds": 194.8,
+        "longestSeconds": 270.82,
+        "minRepeatSeconds": 7201.08,
+        "maximumScoreGapMs": 0,
+        "peakMemory": 32,
+        "first24h": {
+          "forms": 369,
+          "verifiedDistinctCombinations": 364,
+          "scoreFingerprints": 369,
+          "styles": [
+            "dark-drone",
+            "glassy-atmosphere",
+            "minimal-mosaic",
+            "moonlit-strings",
+            "nocturne",
+            "soft-folk",
+            "still-water"
+          ],
+          "modes": [
+            "dorian",
+            "harmonic",
+            "hirajoshi",
+            "lydian",
+            "major",
+            "melodic",
+            "minor",
+            "mixolydian",
+            "pentEpirus",
+            "pentMajor",
+            "pentMinor",
+            "phrygian"
+          ],
+          "tonics": [
+            45,
+            47,
+            48,
+            50,
+            52,
+            53,
+            55
+          ],
+          "meters": [
+            "1+1+1",
+            "1+1+1+1",
+            "1+1.5",
+            "1.5+1+1",
+            "1.5+1.5"
+          ],
+          "moods": [
+            "calm",
+            "cheerful",
+            "dramatic",
+            "dynamic",
+            "melancholic",
+            "mysterious",
+            "nostalgic"
+          ],
+          "majorPct": 3.79,
+          "brightPct": 26.56,
+          "shortestSeconds": 196.39,
+          "longestSeconds": 269.47,
+          "minRepeatSeconds": 7235.6,
+          "maximumScoreGapMs": 0,
+          "peakMemory": 32
+        },
+        "wallMs": 2558,
+        "cpuMs": 2726,
+        "modeCounts": {
+          "pentMinor": 424,
+          "dorian": 483,
+          "melodic": 434,
+          "phrygian": 426,
+          "harmonic": 436,
+          "pentMajor": 350,
+          "hirajoshi": 355,
+          "minor": 341,
+          "pentEpirus": 371,
+          "mixolydian": 361,
+          "lydian": 290,
+          "major": 150
+        },
+        "styleCounts": {
+          "dark-drone": 583,
+          "nocturne": 560,
+          "minimal-mosaic": 633,
+          "glassy-atmosphere": 782,
+          "moonlit-strings": 692,
+          "soft-folk": 669,
+          "still-water": 502
+        }
+      }
+    },
+    "symphony": {
+      "before": {
+        "forms": 434,
+        "verifiedDistinctCombinations": 40,
+        "scoreFingerprints": 434,
+        "styles": [
+          "measured"
+        ],
+        "modes": [
+          "dorian",
+          "major",
+          "minor"
+        ],
+        "tonics": [
+          48
+        ],
+        "meters": [
+          "1+1+1",
+          "1+1+1+1"
+        ],
+        "moods": [],
+        "majorPct": 27.42,
+        "brightPct": 27.42,
+        "shortestSeconds": 151.57,
+        "longestSeconds": 248.02,
+        "minRepeatSeconds": 151.57,
+        "maximumScoreGapMs": 0,
+        "peakMemory": 0,
+        "first24h": {
+          "forms": 434,
+          "verifiedDistinctCombinations": 40,
+          "scoreFingerprints": 434,
+          "styles": [
+            "measured"
+          ],
+          "modes": [
+            "dorian",
+            "major",
+            "minor"
+          ],
+          "tonics": [
+            48
+          ],
+          "meters": [
+            "1+1+1",
+            "1+1+1+1"
+          ],
+          "moods": [],
+          "majorPct": 27.42,
+          "brightPct": 27.42,
+          "shortestSeconds": 151.57,
+          "longestSeconds": 248.02,
+          "minRepeatSeconds": 151.57,
+          "maximumScoreGapMs": 0,
+          "peakMemory": 0
+        },
+        "wallMs": 242,
+        "cpuMs": 304,
+        "modeCounts": {
+          "dorian": 269,
+          "major": 119,
+          "minor": 46
+        },
+        "styleCounts": {
+          "measured": 434
+        }
+      },
+      "after": {
+        "forms": 4426,
+        "verifiedDistinctCombinations": 3877,
+        "scoreFingerprints": 4426,
+        "styles": [
+          "chamber-elegy",
+          "concert-overture",
+          "fateful-march",
+          "lyrical-interlude",
+          "pastoral",
+          "procession",
+          "suspense"
+        ],
+        "modes": [
+          "dorian",
+          "harmonic",
+          "hirajoshi",
+          "lydian",
+          "major",
+          "melodic",
+          "minor",
+          "mixolydian",
+          "nikriz",
+          "pentMajor",
+          "pentMinor",
+          "phrygian"
+        ],
+        "tonics": [
+          43,
+          45,
+          46,
+          48,
+          50,
+          51,
+          53
+        ],
+        "meters": [
+          "1+1",
+          "1+1+1",
+          "1+1+1+1",
+          "1+1.5",
+          "1.5+1+1",
+          "1.5+1.5"
+        ],
+        "moods": [
+          "cheerful",
+          "dramatic",
+          "dynamic",
+          "epic",
+          "melancholic",
+          "mysterious",
+          "nostalgic"
+        ],
+        "majorPct": 5.4,
+        "brightPct": 26.62,
+        "shortestSeconds": 197.39,
+        "longestSeconds": 268.85,
+        "minRepeatSeconds": 7200.58,
+        "maximumScoreGapMs": 0,
+        "peakMemory": 33,
+        "first24h": {
+          "forms": 370,
+          "verifiedDistinctCombinations": 367,
+          "scoreFingerprints": 370,
+          "styles": [
+            "chamber-elegy",
+            "concert-overture",
+            "fateful-march",
+            "lyrical-interlude",
+            "pastoral",
+            "procession",
+            "suspense"
+          ],
+          "modes": [
+            "dorian",
+            "harmonic",
+            "hirajoshi",
+            "lydian",
+            "major",
+            "melodic",
+            "minor",
+            "mixolydian",
+            "nikriz",
+            "pentMajor",
+            "pentMinor",
+            "phrygian"
+          ],
+          "tonics": [
+            43,
+            45,
+            46,
+            48,
+            50,
+            51,
+            53
+          ],
+          "meters": [
+            "1+1",
+            "1+1+1",
+            "1+1+1+1",
+            "1+1.5",
+            "1.5+1+1",
+            "1.5+1.5"
+          ],
+          "moods": [
+            "cheerful",
+            "dramatic",
+            "dynamic",
+            "epic",
+            "melancholic",
+            "mysterious",
+            "nostalgic"
+          ],
+          "majorPct": 5.14,
+          "brightPct": 26.49,
+          "shortestSeconds": 200.18,
+          "longestSeconds": 267.33,
+          "minRepeatSeconds": 7223.45,
+          "maximumScoreGapMs": 0,
+          "peakMemory": 33
+        },
+        "wallMs": 3447,
+        "cpuMs": 3554,
+        "modeCounts": {
+          "melodic": 447,
+          "pentMajor": 207,
+          "phrygian": 436,
+          "lydian": 377,
+          "mixolydian": 355,
+          "minor": 449,
+          "harmonic": 521,
+          "dorian": 443,
+          "major": 239,
+          "hirajoshi": 282,
+          "pentMinor": 291,
+          "nikriz": 379
+        },
+        "styleCounts": {
+          "chamber-elegy": 667,
+          "pastoral": 633,
+          "suspense": 704,
+          "lyrical-interlude": 821,
+          "concert-overture": 525,
+          "procession": 451,
+          "fateful-march": 625
+        }
+      }
+    },
+    "space": {
+      "before": {
+        "forms": 429,
+        "verifiedDistinctCombinations": 30,
+        "scoreFingerprints": 429,
+        "styles": [
+          "measured"
+        ],
+        "modes": [
+          "dorian",
+          "major",
+          "minor"
+        ],
+        "tonics": [
+          45
+        ],
+        "meters": [
+          "1+1+1+1",
+          "1.5+1+1"
+        ],
+        "moods": [],
+        "majorPct": 23.54,
+        "brightPct": 23.54,
+        "shortestSeconds": 159.29,
+        "longestSeconds": 247.92,
+        "minRepeatSeconds": 159.29,
+        "maximumScoreGapMs": 0,
+        "peakMemory": 0,
+        "first24h": {
+          "forms": 429,
+          "verifiedDistinctCombinations": 30,
+          "scoreFingerprints": 429,
+          "styles": [
+            "measured"
+          ],
+          "modes": [
+            "dorian",
+            "major",
+            "minor"
+          ],
+          "tonics": [
+            45
+          ],
+          "meters": [
+            "1+1+1+1",
+            "1.5+1+1"
+          ],
+          "moods": [],
+          "majorPct": 23.54,
+          "brightPct": 23.54,
+          "shortestSeconds": 159.29,
+          "longestSeconds": 247.92,
+          "minRepeatSeconds": 159.29,
+          "maximumScoreGapMs": 0,
+          "peakMemory": 0
+        },
+        "wallMs": 341,
+        "cpuMs": 370,
+        "modeCounts": {
+          "minor": 287,
+          "major": 101,
+          "dorian": 41
+        },
+        "styleCounts": {
+          "measured": 429
+        }
+      },
+      "after": {
+        "forms": 4436,
+        "verifiedDistinctCombinations": 3791,
+        "scoreFingerprints": 4436,
+        "styles": [
+          "analogue-sequence",
+          "deep-space",
+          "nebula-offbeat",
+          "orbital-drift",
+          "retro-future",
+          "solar-pulse",
+          "sunrise-grid"
+        ],
+        "modes": [
+          "dorian",
+          "harmonic",
+          "hirajoshi",
+          "lydian",
+          "major",
+          "melodic",
+          "minor",
+          "mixolydian",
+          "nikriz",
+          "pentEpirus",
+          "pentMajor",
+          "pentMinor",
+          "phrygian"
+        ],
+        "tonics": [
+          40,
+          42,
+          43,
+          45,
+          47,
+          48,
+          50
+        ],
+        "meters": [
+          "1+1+1+1",
+          "1+1.5",
+          "1.5+1+1",
+          "1.5+1.5"
+        ],
+        "moods": [
+          "calm",
+          "cheerful",
+          "dramatic",
+          "dynamic",
+          "epic",
+          "mysterious",
+          "nostalgic"
+        ],
+        "majorPct": 3.25,
+        "brightPct": 25.81,
+        "shortestSeconds": 200.39,
+        "longestSeconds": 267.53,
+        "minRepeatSeconds": 7202.21,
+        "maximumScoreGapMs": 0,
+        "peakMemory": 32,
+        "first24h": {
+          "forms": 368,
+          "verifiedDistinctCombinations": 366,
+          "scoreFingerprints": 368,
+          "styles": [
+            "analogue-sequence",
+            "deep-space",
+            "nebula-offbeat",
+            "orbital-drift",
+            "retro-future",
+            "solar-pulse",
+            "sunrise-grid"
+          ],
+          "modes": [
+            "dorian",
+            "harmonic",
+            "hirajoshi",
+            "lydian",
+            "major",
+            "melodic",
+            "minor",
+            "mixolydian",
+            "nikriz",
+            "pentEpirus",
+            "pentMajor",
+            "pentMinor",
+            "phrygian"
+          ],
+          "tonics": [
+            40,
+            42,
+            43,
+            45,
+            47,
+            48,
+            50
+          ],
+          "meters": [
+            "1+1+1+1",
+            "1+1.5",
+            "1.5+1+1",
+            "1.5+1.5"
+          ],
+          "moods": [
+            "calm",
+            "cheerful",
+            "dramatic",
+            "dynamic",
+            "epic",
+            "mysterious",
+            "nostalgic"
+          ],
+          "majorPct": 3.53,
+          "brightPct": 26.36,
+          "shortestSeconds": 202.18,
+          "longestSeconds": 265.02,
+          "minRepeatSeconds": 7220.9,
+          "maximumScoreGapMs": 0,
+          "peakMemory": 32
+        },
+        "wallMs": 4797,
+        "cpuMs": 4878,
+        "modeCounts": {
+          "pentEpirus": 287,
+          "dorian": 451,
+          "melodic": 413,
+          "mixolydian": 338,
+          "pentMajor": 258,
+          "phrygian": 418,
+          "pentMinor": 345,
+          "hirajoshi": 361,
+          "lydian": 405,
+          "minor": 414,
+          "harmonic": 352,
+          "nikriz": 250,
+          "major": 144
+        },
+        "styleCounts": {
+          "deep-space": 842,
+          "orbital-drift": 555,
+          "analogue-sequence": 611,
+          "retro-future": 559,
+          "sunrise-grid": 694,
+          "nebula-offbeat": 624,
+          "solar-pulse": 551
+        }
+      }
+    },
+    "traditional": {
+      "before": {
+        "forms": 437,
+        "verifiedDistinctCombinations": 23,
+        "scoreFingerprints": 437,
+        "styles": [
+          "dance",
+          "lament"
+        ],
+        "modes": [
+          "dorian",
+          "major",
+          "minor"
+        ],
+        "tonics": [
+          55
+        ],
+        "meters": [
+          "1+1+1+1",
+          "1+1+1+1.5",
+          "1.5+1+1"
+        ],
+        "moods": [],
+        "majorPct": 22.43,
+        "brightPct": 22.43,
+        "shortestSeconds": 149.5,
+        "longestSeconds": 249.2,
+        "minRepeatSeconds": 161.22,
+        "maximumScoreGapMs": 0,
+        "peakMemory": 0,
+        "first24h": {
+          "forms": 437,
+          "verifiedDistinctCombinations": 23,
+          "scoreFingerprints": 437,
+          "styles": [
+            "dance",
+            "lament"
+          ],
+          "modes": [
+            "dorian",
+            "major",
+            "minor"
+          ],
+          "tonics": [
+            55
+          ],
+          "meters": [
+            "1+1+1+1",
+            "1+1+1+1.5",
+            "1.5+1+1"
+          ],
+          "moods": [],
+          "majorPct": 22.43,
+          "brightPct": 22.43,
+          "shortestSeconds": 149.5,
+          "longestSeconds": 249.2,
+          "minRepeatSeconds": 161.22,
+          "maximumScoreGapMs": 0,
+          "peakMemory": 0
+        },
+        "wallMs": 234,
+        "cpuMs": 270,
+        "modeCounts": {
+          "dorian": 297,
+          "minor": 42,
+          "major": 98
+        },
+        "styleCounts": {
+          "lament": 146,
+          "dance": 291
+        }
+      },
+      "after": {
+        "forms": 4425,
+        "verifiedDistinctCombinations": 2976,
+        "scoreFingerprints": 4425,
+        "styles": [
+          "balkan-paidoushka",
+          "epirus-lament",
+          "epirus-skaros",
+          "island-syrtos",
+          "kalamatianos",
+          "macedonia-nine",
+          "thrace-zonaradiko",
+          "tsamiko"
+        ],
+        "modes": [
+          "dorian",
+          "major",
+          "minor",
+          "mixolydian",
+          "nikriz",
+          "pentEpirus",
+          "pentMajor",
+          "pentMinor",
+          "phrygian"
+        ],
+        "tonics": [
+          50,
+          52,
+          53,
+          55,
+          57,
+          58,
+          60
+        ],
+        "meters": [
+          "1+1",
+          "1+1+1",
+          "1+1+1+1",
+          "1+1+1+1.5",
+          "1+1.5",
+          "1.5+1+1",
+          "1.5+1+1+1",
+          "1.5+1.5"
+        ],
+        "moods": [
+          "cheerful",
+          "dramatic",
+          "dynamic",
+          "epic",
+          "melancholic",
+          "nostalgic"
+        ],
+        "majorPct": 6.03,
+        "brightPct": 27.95,
+        "shortestSeconds": 193.25,
+        "longestSeconds": 272.29,
+        "minRepeatSeconds": 7200.63,
+        "maximumScoreGapMs": 3.35,
+        "peakMemory": 32,
+        "first24h": {
+          "forms": 367,
+          "verifiedDistinctCombinations": 352,
+          "scoreFingerprints": 367,
+          "styles": [
+            "balkan-paidoushka",
+            "epirus-lament",
+            "epirus-skaros",
+            "island-syrtos",
+            "kalamatianos",
+            "macedonia-nine",
+            "thrace-zonaradiko",
+            "tsamiko"
+          ],
+          "modes": [
+            "dorian",
+            "major",
+            "minor",
+            "mixolydian",
+            "nikriz",
+            "pentEpirus",
+            "pentMajor",
+            "pentMinor",
+            "phrygian"
+          ],
+          "tonics": [
+            50,
+            52,
+            53,
+            55,
+            57,
+            58,
+            60
+          ],
+          "meters": [
+            "1+1",
+            "1+1+1",
+            "1+1+1+1",
+            "1+1+1+1.5",
+            "1+1.5",
+            "1.5+1+1",
+            "1.5+1+1+1",
+            "1.5+1.5"
+          ],
+          "moods": [
+            "cheerful",
+            "dramatic",
+            "dynamic",
+            "epic",
+            "melancholic",
+            "nostalgic"
+          ],
+          "majorPct": 6.27,
+          "brightPct": 27.52,
+          "shortestSeconds": 198.19,
+          "longestSeconds": 268.77,
+          "minRepeatSeconds": 7207.55,
+          "maximumScoreGapMs": 3.35,
+          "peakMemory": 32
+        },
+        "wallMs": 4333,
+        "cpuMs": 4405,
+        "modeCounts": {
+          "nikriz": 248,
+          "mixolydian": 499,
+          "dorian": 657,
+          "pentMinor": 612,
+          "pentEpirus": 539,
+          "phrygian": 542,
+          "pentMajor": 471,
+          "minor": 590,
+          "major": 267
+        },
+        "styleCounts": {
+          "epirus-skaros": 606,
+          "island-syrtos": 537,
+          "balkan-paidoushka": 499,
+          "macedonia-nine": 714,
+          "epirus-lament": 505,
+          "thrace-zonaradiko": 491,
+          "kalamatianos": 521,
+          "tsamiko": 552
+        }
+      }
+    },
+    "bouzouki": {
+      "before": {
+        "forms": 433,
+        "verifiedDistinctCombinations": 31,
+        "scoreFingerprints": 433,
+        "styles": [
+          "dance",
+          "taximi"
+        ],
+        "modes": [
+          "hijaz",
+          "minor",
+          "rast",
+          "usak"
+        ],
+        "tonics": [
+          50
+        ],
+        "meters": [
+          "1+1+1+1",
+          "1+1+1+1.5",
+          "1+1+1.5+1"
+        ],
+        "moods": [],
+        "majorPct": 0,
+        "brightPct": 0,
+        "shortestSeconds": 159.47,
+        "longestSeconds": 251.63,
+        "minRepeatSeconds": 162.71,
+        "maximumScoreGapMs": 0,
+        "peakMemory": 0,
+        "first24h": {
+          "forms": 433,
+          "verifiedDistinctCombinations": 31,
+          "scoreFingerprints": 433,
+          "styles": [
+            "dance",
+            "taximi"
+          ],
+          "modes": [
+            "hijaz",
+            "minor",
+            "rast",
+            "usak"
+          ],
+          "tonics": [
+            50
+          ],
+          "meters": [
+            "1+1+1+1",
+            "1+1+1+1.5",
+            "1+1+1.5+1"
+          ],
+          "moods": [],
+          "majorPct": 0,
+          "brightPct": 0,
+          "shortestSeconds": 159.47,
+          "longestSeconds": 251.63,
+          "minRepeatSeconds": 162.71,
+          "maximumScoreGapMs": 0,
+          "peakMemory": 0
+        },
+        "wallMs": 220,
+        "cpuMs": 256,
+        "modeCounts": {
+          "usak": 168,
+          "rast": 218,
+          "minor": 34,
+          "hijaz": 13
+        },
+        "styleCounts": {
+          "taximi": 145,
+          "dance": 288
+        }
+      },
+      "after": {
+        "forms": 4426,
+        "verifiedDistinctCombinations": 3037,
+        "scoreFingerprints": 4426,
+        "styles": [
+          "hasapiko",
+          "hasaposerviko",
+          "karsilamas",
+          "old-laiko",
+          "piraeus-rebetiko",
+          "taximi",
+          "zeibekiko"
+        ],
+        "modes": [
+          "harmonic",
+          "hijaz",
+          "kurdi",
+          "minor",
+          "mixolydian",
+          "niavent",
+          "nikriz",
+          "rast",
+          "sabah",
+          "usak"
+        ],
+        "tonics": [
+          45,
+          47,
+          48,
+          50,
+          52,
+          53,
+          55
+        ],
+        "meters": [
+          "1+1",
+          "1+1+1+1",
+          "1+1+1+1.5",
+          "1.5+1+1+1"
+        ],
+        "moods": [
+          "calm",
+          "cheerful",
+          "dramatic",
+          "dynamic",
+          "melancholic",
+          "mysterious",
+          "nostalgic"
+        ],
+        "majorPct": 0,
+        "brightPct": 4.63,
+        "shortestSeconds": 195.88,
+        "longestSeconds": 272.12,
+        "minRepeatSeconds": 7200.15,
+        "maximumScoreGapMs": 0,
+        "peakMemory": 32,
+        "first24h": {
+          "forms": 368,
+          "verifiedDistinctCombinations": 356,
+          "scoreFingerprints": 368,
+          "styles": [
+            "hasapiko",
+            "hasaposerviko",
+            "karsilamas",
+            "old-laiko",
+            "piraeus-rebetiko",
+            "taximi",
+            "zeibekiko"
+          ],
+          "modes": [
+            "harmonic",
+            "hijaz",
+            "kurdi",
+            "minor",
+            "mixolydian",
+            "niavent",
+            "nikriz",
+            "rast",
+            "sabah",
+            "usak"
+          ],
+          "tonics": [
+            45,
+            47,
+            48,
+            50,
+            52,
+            53,
+            55
+          ],
+          "meters": [
+            "1+1",
+            "1+1+1+1",
+            "1+1+1+1.5",
+            "1.5+1+1+1"
+          ],
+          "moods": [
+            "calm",
+            "cheerful",
+            "dramatic",
+            "dynamic",
+            "melancholic",
+            "mysterious",
+            "nostalgic"
+          ],
+          "majorPct": 0,
+          "brightPct": 4.89,
+          "shortestSeconds": 202.05,
+          "longestSeconds": 270.01,
+          "minRepeatSeconds": 7234.85,
+          "maximumScoreGapMs": 0,
+          "peakMemory": 32
+        },
+        "wallMs": 3718,
+        "cpuMs": 3772,
+        "modeCounts": {
+          "rast": 570,
+          "usak": 581,
+          "niavent": 566,
+          "hijaz": 590,
+          "nikriz": 337,
+          "minor": 226,
+          "mixolydian": 205,
+          "kurdi": 509,
+          "harmonic": 294,
+          "sabah": 548
+        },
+        "styleCounts": {
+          "taximi": 631,
+          "piraeus-rebetiko": 623,
+          "old-laiko": 733,
+          "zeibekiko": 732,
+          "hasapiko": 657,
+          "karsilamas": 534,
+          "hasaposerviko": 516
+        }
+      }
+    }
+  }
+}

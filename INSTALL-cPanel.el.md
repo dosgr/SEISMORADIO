@@ -1,7 +1,7 @@
-# Εγκατάσταση του SEISMORADIO 2.0.1 μέσω cPanel
+# Εγκατάσταση του SEISMORADIO 2.0.2 μέσω cPanel
 
 1. Από το File Manager κράτησε αντίγραφο ασφαλείας του υφιστάμενου καταλόγου `public_html/seismoradio/` σε θέση εκτός του δημόσιου φακέλου.
-2. Ανέβασε το `SEISMORADIO-2.0.1-cPanel.zip` μέσα στον κατάλογο `public_html/seismoradio/`. Αν το dos.gr έχει χωριστό document root, χρησιμοποίησε τον υπάρχοντα κατάλογο `seismoradio/` μέσα στο document root του.
+2. Ανέβασε το `SEISMORADIO-2.0.2-cPanel.zip` μέσα στον κατάλογο `public_html/seismoradio/`. Αν το dos.gr έχει χωριστό document root, χρησιμοποίησε τον υπάρχοντα κατάλογο `seismoradio/` μέσα στο document root του.
 3. Κάνε Extract **μέσα στον ίδιο κατάλογο**, επιτρέποντας την αντικατάσταση των ομώνυμων αρχείων της εφαρμογής. Το ZIP ανοίγει απευθείας σε `index.html`, `en/`, `src/`, `assets/` και `data/`. Το `.htaccess` περιλαμβάνεται. Μετά την αποσυμπίεση, μετέφερε το ZIP εκτός του δημόσιου φακέλου.
 4. Άνοιξε [την ελληνική έκδοση](https://dos.gr/seismoradio/) ή [την αγγλική](https://dos.gr/seismoradio/en/) και πάτησε Αναπαραγωγή. Στον επιλογέα εμφανίζονται τα πέντε κανάλια.
 

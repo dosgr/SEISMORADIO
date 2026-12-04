@@ -4,7 +4,9 @@ import {generateBar,VERSION} from './score.js';
 import {generatePhrase,version} from './phrase-score.mjs';
 import {generatePhrase as generatePreviousPhrase,version as previousVersion} from './phrase-score-2.0.0.mjs';
 
-const generators=new Map([[version,generatePhrase],[previousVersion,generatePreviousPhrase]]);
+import {generatePhrase as generate201,version as version201} from './phrase-score-2.0.1.mjs';
+
+const generators=new Map([[version,generatePhrase],[version201,generate201],[previousVersion,generatePreviousPhrase]]);
 
 const frameKey=(row,phrases)=>phrases?[row.id,row.windowStart,row.sha256].join(':'):row.sha256;
 

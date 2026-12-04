@@ -1,30 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-export const version='section-score-2.0.1';
+import {scales,modalBends,brightModes,channelVoices,recipes} from './music-forms.mjs';
 
-const modes={
-  major:[0,2,4,5,7,9,11], minor:[0,2,3,5,7,8,10], dorian:[0,2,3,5,7,9,10],
-  hijaz:[0,1,4,5,7,8,10], usak:[0,2,3,5,7,8,10], rast:[0,2,4,5,7,9,10],
-};
-const modesBend={usak:{1:-29},rast:{2:-24,6:-23}};
-const four=[1,1,1,1], seven=[1.5,1,1], nine=[1,1,1,1.5];
-const profiles={
-  ambient:{tonic:50,bpm:[55,70],meters:[four],modes:['major','dorian','minor'],
-    leads:['piano','harp'],bed:'strings',bass:'cello',color:'harp',alternate:'piano',
-    progressions:[[0,5,3,4],[0,2,3,4],[0,3,5,4]]},
-  symphony:{tonic:48,bpm:[66,90],meters:[four,[1,1,1]],modes:['minor','dorian','major'],
-    leads:['cello','violin','horn'],bed:'strings',bass:'cello',color:'violin',alternate:'harp',
-    progressions:[[0,5,3,4],[0,3,1,4],[0,2,5,4]]},
-  space:{tonic:45,bpm:[84,110],meters:[four,seven],modes:['dorian','minor','major'],
-    leads:['glass','pluck'],bed:'orbit',bass:'bass',color:'piano',alternate:'pluck',
-    progressions:[[0,5,3,4],[0,6,3,4],[0,3,5,4]]},
-  traditional:{tonic:55,bpm:[58,95],meters:[four,seven,nine],modes:['minor','dorian','major'],
-    leads:['clarinet'],bed:'violin',bass:'laouto',color:'santouri',alternate:'flogera',
-    progressions:[[0,0,3,4],[0,6,3,0],[0,3,4,0]]},
-  bouzouki:{tonic:50,bpm:[55,97],meters:[four,nine,[1,1,1.5,1]],modes:['hijaz','usak','rast','minor'],
-    leads:['bouzouki'],bed:'accordion',bass:'guitar',color:'baglamas',alternate:'tzouras',
-    progressions:[[0,0,3,0],[0,1,3,0],[0,3,4,0]]},
-};
-export const channels=Object.keys(profiles);
+export const version='section-score-2.0.2';
+export const channels=Object.keys(channelVoices);
+export const repeatWindow=7200;
 const fields=['energy','brightness','transients','pulse','direction'];
 const ranges={piano:[60,79],harp:[60,81],cello:[50,68],violin:[62,81],horn:[53,72],
   glass:[62,81],pluck:[60,81],clarinet:[55,81],bouzouki:[57,76]};
@@ -37,11 +16,11 @@ const mod=(value,base)=>((value%base)+base)%base;
 const pick=(values,weight)=>values[clamp(Math.floor(weight*values.length),0,values.length-1)];
 const sum=values=>values.reduce((a,b)=>a+b,0);
 const round=value=>+value.toFixed(5);
-const pitchAt=(tonic,scale,degree)=>tonic+scale[mod(degree,7)]+12*Math.floor(degree/7);
+const pitchAt=(tonic,scale,degree)=>tonic+scale[mod(degree,scale.length)]+12*Math.floor(degree/scale.length);
 
 export function createState(seed,channel) {
-  if(!Object.hasOwn(profiles,channel)) throw Error('Unknown channel');
-  return {seed:seed>>>0,channel,phrase:0,section:0,form:null,bar:0,bpm:null,pitch:null,dynamics:null,features:null};
+  if(!Object.hasOwn(channelVoices,channel)) throw Error('Unknown channel');
+  return {seed:seed>>>0,channel,phrase:0,section:0,form:null,bar:0,bpm:null,pitch:null,dynamics:null,features:null,clock:0,memory:[]};
 }
 
 function random(state) {
@@ -69,45 +48,123 @@ function nearest(pitch,previous,[low,high]) {
   return pitch+12*clamp(Math.round((previous-pitch)/12),minimum,maximum);
 }
 
-function startForm(state,profile,features,draw) {
+const progressions={
+  pedal:[[0,0,2,0],[0,2,0,0],[0,0,3,1],[0,1,2,0],[0,3,2,1]],
+  open:[[0,4,2,1],[0,2,3,4],[0,3,1,2],[0,1,4,3],[0,3,4,0]],
+  tonal:[[0,5,3,4],[0,2,3,4],[0,3,1,4],[0,4,5,3],[0,6,3,4]],
+};
+const modalCadences={
+  hijaz:[[2,1,0],[3,2,1,0],[1,0,-1,0]],usak:[[3,2,1,0],[2,1,0],[1,0,-1,0]],
+  sabah:[[3,2,1,0],[2,3,1,0],[3,2,0]],rast:[[4,2,1,0],[2,1,0],[1,0,-1,0]],
+  nikriz:[[3,2,1,0],[2,1,0],[4,2,0]],kurdi:[[2,1,0],[3,1,0],[1,0,-1,0]],
+};
+const modalSubjects={
+  hijaz:[[0,1,2,1],[0,2,3,2]],usak:[[0,1,2,3],[0,-1,1,2]],
+  sabah:[[0,1,3,2],[0,2,3,1]],rast:[[0,2,3,4],[0,-1,1,2]],
+  kurdi:[[0,1,2,1],[0,-1,1,0]],nikriz:[[0,2,3,4],[0,3,4,2]],
+};
+const cadences=[[2,1,0],[3,2,0],[1,-1,0],[4,2,1,0]];
+const textures=['underlay','counterline','interlocking','lighter'];
+
+function chooseRecipe(state,features,draw) {
+  const cutoff=state.clock-repeatWindow;
+  state.memory=state.memory.filter(entry=>entry.at>cutoff);
+  const recent=new Set(state.memory.map(entry=>entry.key));
+  const tail=state.memory.slice(-12);
+  const brightCount=tail.filter(entry=>brightModes.has(entry.mode)).length;
+  const last=tail.at(-1);
+  let best,highest=-Infinity;
+  for(const candidate of recipes[state.channel]) {
+    if(recent.has(candidate.key))continue;
+    const {profile,mode}=candidate;
+    const energyCloseness=1-Math.abs(profile.energy-(.68*features.energy+.32*features.transients));
+    const bright=brightModes.has(mode);
+    const moodMatch=bright?features.brightness:1-features.brightness;
+    const repeatedMode=tail.filter(entry=>entry.mode===mode).length;
+    const repeatedStyle=tail.slice(-6).filter(entry=>entry.style===profile.id).length;
+    const rating=2*draw()+.8*energyCloseness+.36*moodMatch-.35*repeatedMode-.43*repeatedStyle
+      -(bright&&brightCount>=4?.9:0)-(mode==='major'?.24:0)
+      -(last?.style===profile.id?.77:0)-(last?.mode===mode?.55:0);
+    if(rating>highest){best=candidate;highest=rating;}
+  }
+  // With at least 68 recipes and three-minute forms, the two-hour window cannot exhaust the table.
+  if(!best)throw Error('Music form catalog exhausted');
+  state.memory=[...state.memory,{key:best.key,style:best.profile.id,mode:best.mode,at:state.clock}];
+  return best;
+}
+
+const nextBpm=(current,target)=>round(current==null?target:current+clamp((target-current)*.24,-1.15,1.15));
+
+function formLength(beats,initial,target,seconds) {
+  let duration=0, bpm=initial, bars=0, best, error=Infinity;
+  do {
+    for(let i=0;i<8;i++){
+      bpm=nextBpm(bpm,target);
+      duration+=beats*60/bpm;
+    }
+    bars+=8;
+    if(duration>=180&&duration<=300&&Math.abs(duration-seconds)<error) {
+      best=bars;
+      error=Math.abs(duration-seconds);
+    }
+  } while(duration<seconds);
+  return best;
+}
+
+function startForm(state,voices,features,draw) {
   const previous=state.form;
-  const greek=profile.leads.length===1;
-  const free=greek&&(state.section===0||state.section%3===0);
-  const feel=free?(state.channel==='bouzouki'?'taximi':'lament'):greek?'dance':'measured';
-  const meter=free?four:pick(profile.meters,.55*features.pulse+.45*draw());
-  const mode=pick(profile.modes,.62*features.brightness+.38*draw());
-  const lead=pick(profile.leads,.50*features.brightness+.50*draw());
-  const color=profile.color===lead?profile.alternate:profile.color;
-  const targetBpm=clamp(profile.bpm[0]+(profile.bpm[1]-profile.bpm[0])*
-    (.20+.34*features.energy+.23*features.pulse+(feel==='dance'?.15:0)-(free?.13:0)),...profile.bpm);
-  const barSeconds=sum(meter)*60/targetBpm;
-  const targetSeconds=151+68*draw()+34*(1-features.transients);
-  const bars=Math.max(16,Math.round(targetSeconds/(8*barSeconds))*8);
+  const {profile,mode,meter,grid,rhythm,key}=chooseRecipe(state,features,draw);
+  const scale=scales[mode];
+  const tonicOptions=[-5,-3,-2,0,2,3,5].map(interval=>voices.tonic+interval)
+    .filter(tonic=>!previous||scale.includes(mod(previous.tonic-tonic,12)));
+  const alternatives=tonicOptions.filter(tonic=>tonic!==previous?.tonic);
+  const tonic=pick(alternatives.length?alternatives:tonicOptions,.45*features.direction+.55*draw());
+  const lead=pick(voices.leads,.43*features.brightness+.57*draw());
+  const texture=pick(textures,draw());
+  const color=voices.color===lead||texture==='counterline'?voices.alternate:voices.color;
+  const companion=color===lead?voices.color:color;
+  const targetBpm=round(profile.bpm[0]+(profile.bpm[1]-profile.bpm[0])*
+    (.16+.36*features.energy+.23*features.pulse+.20*draw()));
+  const targetSeconds=207+47*draw()+8*(1-features.transients);
+  const bars=formLength(sum(meter),state.bpm,targetBpm,targetSeconds);
   const direction=features.direction>.49?1:-1;
-  const interval=pick([1,2,3],.60*features.brightness+.40*draw());
+  const interval=pick([1,2,3],.50*features.brightness+.50*draw());
   const answer=pick([-2,-1,1,2],.54*features.pulse+.46*draw());
-  const theme=[0,direction*interval,direction*interval+answer,direction];
-  return {bars,meter,mode,lead,color,bpm:round(targetBpm),feel,theme,
-    pickup:previous?.theme??theme,
-    progression:pick(profile.progressions,.58*features.direction+.42*draw())};
+  const subject=modalSubjects[mode];
+  const theme=subject?pick(subject,.50*features.direction+.50*draw()):
+    [0,direction*interval,direction*interval+answer,direction];
+  const feel=profile.free?(state.channel==='bouzouki'?'taximi':'lament'):
+    state.channel==='traditional'||state.channel==='bouzouki'?'dance':'measured';
+  const family=scale.length===5&&profile.voicing==='tonal'?'open':profile.voicing;
+  const harmony=pick(progressions[family],draw());
+  const cadence=pick(modalCadences[mode]??cadences,draw());
+  return {bars,meter,mode,lead,color:companion,bpm:round(targetBpm),feel,theme,tonic,style:profile.id,
+    energy:profile.energy,mood:profile.mood,grid,rhythm,key,texture,voicing:family,cadence,
+    pickup:previous?.theme??theme,pivot:previous?.tonic??tonic,
+    progression:harmony};
+}
+
+function chordTones(tonic,scale,degree) {
+  const pitches=Array.from({length:scale.length-1},(_,i)=>pitchAt(tonic,scale,degree+i+1));
+  const root=pitchAt(tonic,scale,degree);
+  const closest=target=>pitches.reduce((a,b)=>Math.abs(a-root-target)<=Math.abs(b-root-target)?a:b);
+  return [root,closest(3.5),closest(7)];
 }
 
 function emitBar(notes,config) {
   const {channel,profile,form,features,beat,length,offset,bar,section,level,rows,draw,expressive}=config;
-  const {meter,mode,lead,color,feel,theme,progression}=form;
-  const tonic=profile.tonic, scale=modes[mode], beats=sum(meter);
+  const {meter,mode,lead,color,feel,theme,progression,texture,voicing,cadence,tonic}=form;
+  const scale=scales[mode], beats=sum(meter);
   const greek=feel!=='measured', free=feel==='taximi'||feel==='lament';
   const last=bar===form.bars-1, penultimate=bar===form.bars-2;
   const eight=bar%8;
   const phase=Math.floor(4*bar/form.bars);
   const degree=last?0:penultimate?progression[3]:phase===2&&eight===5?progression[1]:progression[Math.floor(eight/2)];
-  const rootPitch=pitchAt(tonic,scale,degree);
-  const third=pitchAt(tonic,scale,degree+2);
-  const fifth=pitchAt(tonic,scale,degree+4);
+  const [rootPitch,third,fifth]=chordTones(tonic,scale,degree);
   const colorPitch=nearest(last?fifth:third,65,[57,77]);
   const slot=(section+Math.floor(bar/8))%rows.length;
   const getRow=role=>rows[(slot+role)%rows.length];
-  const pitchBend=pitch=>modesBend[mode]?.[scale.indexOf(mod(pitch-tonic,12))]??0;
+  const pitchBend=pitch=>modalBends[mode]?.[scale.indexOf(mod(pitch-tonic,12))]??0;
 
   function play(instrument,at,span,pitch,velocity,role,articulation='natural',slide=0) {
     const nuance=draw()-.5,jitter=draw()-.5;
@@ -123,9 +180,9 @@ function emitBar(notes,config) {
   }
 
   // A quiet bed crosses each bar line, including breaths, pickups, and the final cadence.
-  const bedPitch=nearest(bar<2||last||free?tonic:fifth,channel==='space'?53:58,[45,67]);
-  play(profile.bed,0,beats+.15,bedPitch,25+14*level,2,'legato');
-  if(channel==='symphony'||channel==='space') {
+  const bedPitch=nearest(bar===0?form.pivot:bar===1||last||free||voicing==='pedal'?tonic:fifth,channel==='space'?53:58,[45,67]);
+  play(profile.bed,0,beats+.15,bedPitch,24+14*level+(texture==='underlay'?5:0),2,'legato');
+  if((channel==='symphony'||channel==='space')&&voicing!=='pedal'&&texture!=='lighter'&&bar>0) {
     play(profile.bed,.12,beats-.05,nearest(third,64,[55,74]),23+13*level,2,'legato');
   }
 
@@ -134,18 +191,18 @@ function emitBar(notes,config) {
   if(greek||channel==='space') {
     let at=0;
     for(const [index,group] of meter.entries()) {
-      if(!free||index===0||index===2) {
-        const pitch=nearest(index%2?fifth:rootPitch,bassRegister,[33,59]);
+      if(!free||index===0||index===2&&texture!=='lighter') {
+        const pitch=nearest(bar===0&&index===0?form.pivot:index%2?fifth:rootPitch,bassRegister,[33,59]);
         play(bass,at,group*(free?.91:.75),pitch,32+18*level+(index===0?5:0),1);
       }
       at+=group;
     }
   } else {
-    play(bass,0,beats-.1,nearest(rootPitch,48,[40,55]),30+19*level,1,'legato');
+    play(bass,0,beats-.1,nearest(bar===0?form.pivot:rootPitch,48,[40,55]),30+19*level,1,'legato');
   }
 
-  const cadence=eight===7, opening=bar<4;
-  const accents=!free&&!opening&&level>.44;
+  const closesPhrase=eight===7, opening=bar<4;
+  const accents=!free&&!opening&&(form.energy>.52||level>.48)&&texture!=='lighter';
   if(accents&&channel==='traditional') play('daouli',0,.46,36,32+21*level,3,'staccato');
   if(accents&&channel==='space') {
     play('drums',0,.3,36,42+18*level,3);
@@ -155,41 +212,42 @@ function emitBar(notes,config) {
   if(channel==='symphony'&&penultimate) play('timpani',0,1,48,35+23*level,3);
 
   // The same subject is stated and answered by the lead; companions highlight its gaps.
-  const variation=phase!==3&&!opening&&!cadence&&eight>=4;
+  const variation=phase!==3&&!opening&&!closesPhrase&&eight>=4;
   const contour=opening&&section>1&&bar===0&&feel!=='taximi'&&feel!=='lament'?form.pickup:theme;
   const ornament=variation?(features.direction>.57?1:features.direction<.44?-1:0):0;
   // Development lifts the response in sequence; the closing quarter restores the subject.
-  const sequence=phase===2&&!cadence&&eight>=3?1+Number(eight===5):0;
+  const sequence=phase===2&&!closesPhrase&&eight>=3?1+Number(eight===5):0;
   const deformation=free?(.03+.13*draw()):0;
-  const slots=free
-    ?[[.07,.23,.47,.72],[0,.32,.60],[.12,.28,.48,.74],[0,.24,.63],
-      [.06,.30,.48,.71],[0,.34,.65],[.07,.24,.51,.73],[.02,.37,.62]][eight]
-    :eight%2===0?[0,.25,.52,.76]:[0,.36,.67];
-  const count=last?3:variation&&features.transients>.62&&!free?4:slots.length;
+  const grid=form.grid[eight%2];
+  const slots=last?[0,.22,.46,.70].slice(0,cadence.length):grid;
+  const count=slots.length;
   let previous=config.lastPitch??(ranges[lead][0]+ranges[lead][1])/2;
   for(let i=0;i<count;i++) {
     const fraction=slots[i]??.84;
     const at=(fraction+deformation*Math.sin(Math.PI*fraction))*beats;
-    const following=(slots[i+1]??(cadence?.93:.98))*beats;
+    const following=(slots[i+1]??(closesPhrase?.93:.98))*beats;
     const span=i===count-1?(last?beats-at:Math.max(.24,following-at)*.88):Math.max(.18,following-at)*.97;
     const index=(i+(eight%2?1:0))%contour.length;
-    const step=i===count-1&&cadence?(last?0:degree):degree+contour[index]+sequence+(variation&&i===2?ornament:0);
+    const step=last?cadence[i]:i===count-1&&closesPhrase?degree:degree+contour[index]+sequence+(variation&&i===2?ornament:0);
     const pitch=nearest(pitchAt(tonic,scale,step),previous,ranges[lead]);
     const glide=greek&&i===1&&(free||features.transients>.52)?(pitch>=previous?-48:36):0;
-    const expression=lead==='bouzouki'&&(cadence||span>1.3)?'tremolo':sustained.has(lead)?'legato':'natural';
+    const expression=lead==='bouzouki'&&(closesPhrase||span>1.3)?'tremolo':sustained.has(lead)?'legato':'natural';
     play(lead,at,span,pitch,49+22*level+(i===0?3:0),0,expression,glide);
     previous=pitch;
   }
 
-  if((eight===3||eight===7||!opening&&level>.58&&eight%2===0)&&!last) {
-    play(color,beats*.66,beats*.31,colorPitch,31+17*level,2,free?'legato':'natural');
+  if((eight===3||eight===7||texture==='counterline'&&!opening&&eight%2===0)&&!last) {
+    play(color,beats*(texture==='interlocking'?.45:.66),beats*.31,colorPitch,31+17*level,2,free?'legato':'natural');
+    if(texture==='interlocking')play(color,beats*.83,beats*.16,nearest(fifth,67,[57,77]),27+16*level,2);
+  } else if(texture==='underlay'&&voicing==='open'&&!last&&eight%2===0) {
+    play(color,beats*.59,beats*.33,nearest(third,67,[57,77]),27+16*level,2);
   }
   return {degree,pitch:previous};
 }
 
 export function generatePhrase(before,rows,expressive=true) {
   const state={...before};
-  const profile=profiles[state.channel];
+  const profile=channelVoices[state.channel];
   if(!profile) throw Error('Unknown channel');
   const features=readFeatures(rows,state.features);
   const draw=()=>random(state);
@@ -207,9 +265,9 @@ export function generatePhrase(before,rows,expressive=true) {
   for(let bar=firstBar;bar<firstBar+4;bar++) {
     const progress=bar/(form.bars-1);
     const shape=progress<.7?progress/.7:(1-progress)/.3;
-    const target=.31+.23*shape+.25*features.energy;
+    const target=.26+.19*shape+.22*features.energy+.17*form.energy;
     state.dynamics=round(state.dynamics==null?target:.83*state.dynamics+.17*target);
-    state.bpm=round(state.bpm==null?form.bpm:state.bpm+clamp((form.bpm-state.bpm)*.24,-1.15,1.15));
+    state.bpm=nextBpm(state.bpm,form.bpm);
     const beat=60/state.bpm, length=totalBeats*beat;
     const result=emitBar(notes,{channel:state.channel,profile,form,features,beat,length,offset:time,
       bar,section:state.section,level:state.dynamics,rows,draw,expressive,lastPitch:state.pitch});
@@ -220,7 +278,9 @@ export function generatePhrase(before,rows,expressive=true) {
   state.bar+=4;
   state.phrase++;
   state.features=features;
+  state.clock=round(state.clock+round(time));
   return {state,phrase:{index:before.phrase,section:state.section,stage:form.feel,mode:form.mode,
     duration:round(time),notes:notes.sort((a,b)=>a.time-b.time),theme:form.theme,lead:form.lead,plan,
+    style:form.style,mood:form.mood,tonic:form.tonic,rhythm:form.rhythm,texture:form.texture,cadence:form.cadence,
     transitions:fresh?[form.feel]:[],mapping:features,sources:[...new Set(rows.map(row=>row.sha256))]}};
 }

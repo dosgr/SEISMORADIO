@@ -1,5 +1,11 @@
 # SEISMORADIO changelog
 
+## 2.0.2 · 2026-12-04
+
+- Expanded all five channels with style profiles, modal palettes, meters, harmonic paths and cadences.
+- Planned full multi-minute pieces with fixed style and instrumentation, gradual seismic response and a two-hour combination history per channel.
+- Added twelve-day comparative score analysis and preserved verification of evidence from earlier versions.
+
 ## 2.0.1 · 2026-12-04
 
 - Hold lead, core accompaniment, meter, modal palette and subject across multi-minute forms.

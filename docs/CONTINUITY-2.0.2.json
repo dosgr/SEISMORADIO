@@ -1,0 +1,77 @@
+[
+  {
+    "name": "ambient",
+    "count": 470,
+    "peak": 0.05105111002922058,
+    "maxQuiet": 0,
+    "boundaries": [
+      230.22117999999992
+    ],
+    "legacySections": [
+      218.20736000000002
+    ],
+    "breaks": 0,
+    "leadTurns": 1,
+    "renderedSeconds": 24
+  },
+  {
+    "name": "symphony",
+    "count": 724,
+    "peak": 0.15085451304912567,
+    "maxQuiet": 0,
+    "boundaries": [
+      220.75359999999992
+    ],
+    "legacySections": [
+      200.65727999999993
+    ],
+    "breaks": 0,
+    "leadTurns": 0,
+    "renderedSeconds": 24
+  },
+  {
+    "name": "space",
+    "count": 1032,
+    "peak": 0.07143019139766693,
+    "maxQuiet": 0,
+    "boundaries": [
+      207.0719999999999
+    ],
+    "legacySections": [
+      201.1998
+    ],
+    "breaks": 0,
+    "leadTurns": 0,
+    "renderedSeconds": 24
+  },
+  {
+    "name": "traditional",
+    "count": 531,
+    "peak": 0.1165982335805893,
+    "maxQuiet": 0,
+    "boundaries": [
+      254.8912
+    ],
+    "legacySections": [
+      193.51444000000006
+    ],
+    "breaks": 0,
+    "leadTurns": 0,
+    "renderedSeconds": 24
+  },
+  {
+    "name": "bouzouki",
+    "count": 567,
+    "peak": 0.05218025669455528,
+    "maxQuiet": 0,
+    "boundaries": [
+      202.05371999999997
+    ],
+    "legacySections": [
+      197.64766000000003
+    ],
+    "breaks": 0,
+    "leadTurns": 0,
+    "renderedSeconds": 24
+  }
+]
