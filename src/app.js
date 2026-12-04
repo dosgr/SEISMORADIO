@@ -1,0 +1,398 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import {EarthAudio} from './audio.js';
+import {Globe} from './globe.js';
+import {STYLE} from './score.js';
+import {encodeProof,verifyProof} from './proof.js';
+import {mountSupport} from './support.js';
+
+const root=new URL('../',import.meta.url);
+const words=await fetch(new URL('words.json',import.meta.url)).then(response=>response.json());
+const by=id=>document.getElementById(id);
+let lang=document.documentElement.lang==='en'?'en':'el';
+const word=key=>words[key]?.[lang==='en'?1:0]||key;
+const prefs={channel:'ambient',source:'priority',volume:.7,mute:false,graphics:true,effects:true,
+  rotate:!matchMedia('(prefers-reduced-motion: reduce)').matches,low:innerWidth<730,eco:false,bufferSeconds:150};
+try {
+  const previousKey=['earth','fm'].join('-')+'.preferences';
+  const prior=JSON.parse(localStorage.getItem('seismoradio.preferences')||localStorage.getItem(previousKey)||'{}');
+  for(const key of Object.keys(prefs)) if(typeof prior[key]===typeof prefs[key]) prefs[key]=prior[key];
+} catch { /* Private browsing can disable local storage. */ }
+if(!Object.hasOwn(STYLE,prefs.channel)) prefs.channel='ambient';
+if(!['priority','greece','global'].includes(prefs.source)) prefs.source='priority';
+if(![120,150,300].includes(prefs.bufferSeconds))prefs.bufferSeconds=150;
+prefs.volume=Math.max(0,Math.min(1,prefs.volume));
+const save=()=>{try{localStorage.setItem('seismoradio.preferences',JSON.stringify(prefs));}catch{}};
+const DEV=new URLSearchParams(location.search).get('recordings')==='archive';
+
+function elm(type,text,className) {
+  const node=document.createElement(type);
+  if(text!==undefined) node.textContent=text;
+  if(className) node.className=className;
+  return node;
+}
+function name(row) {return row.row[lang==='el'?'el':'en'];}
+function role(index) {return word(STYLE[prefs.channel].roles[index%7]);}
+function flag(code) {return /^[A-Z]{2}$/.test(code)?String.fromCodePoint(...[...code].map(c=>127397+c.charCodeAt(0))):'🌐';}
+function text(id,value) {by(id).textContent=value;}
+function iso(time,clock=false) {
+  if(!Number.isFinite(time)) return '—';
+  const date=new Date(time).toISOString();
+  return clock?date.slice(11,19)+' UTC':date.slice(0,19).replace('T',' ')+' UTC';
+}
+function clock(seconds) {
+  const value=Math.max(0,Math.floor(seconds));
+  const pad=n=>String(n).padStart(2,'0');
+  return value>=3600?`${pad(Math.floor(value/3600))}:${pad(Math.floor(value/60)%60)}:${pad(value%60)}`:
+    `${pad(Math.floor(value/60))}:${pad(value%60)}`;
+}
+
+let records=[], selected='', next=0, updated=NaN, acquisition='waitingData', health='', currentState='stopped';
+let activity=new Map(), renderedTime=0, playingFrom=0, editedProof='';
+let observedContext, interrupted=false;
+const audio=new EarthAudio(state=>{currentState=state;renderPlayer();});
+audio.channel=prefs.channel;audio.volume=prefs.volume;audio.muted=prefs.mute;audio.bufferSeconds=prefs.bufferSeconds;
+const globe=new Globe(by('stage'),by('earth'),by('markers'),selectStation);
+by('stage').classList.remove('fallback');
+const worker=new Worker(new URL('data-worker.js',import.meta.url),{type:'module'});
+worker.onmessage=({data})=>{
+  if(data.name==='records'&&data.mode===prefs.source) {
+    records=data.records;next=data.next;updated=records.length?Math.max(...records.map(row=>row.received)):NaN; acquisition=data.state;
+    if(records.some(row=>row.transport==='SeedLink relay'&&row.availability==='recent'))health='connected';
+    if(selected&&!records.some(row=>row.id===selected))selected='';
+    audio.setRows(records);
+    if(audio.playing&&records.length&&currentState==='waitingData') currentState='playing';
+    renderStations();renderPlayer();
+  } else if(data.name==='health') {health=data.state;}
+  else if(data.name==='problem') {acquisition='dataError';renderPlayer();}
+};
+worker.onerror=()=>{acquisition='dataError';renderPlayer();};
+worker.postMessage({name:'begin',mode:prefs.source,archiveOnly:DEV});
+
+function line(canvas, values) {
+  const ctx=canvas.getContext('2d'), w=canvas.width,h=canvas.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#6d9bb04a';ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.stroke();
+  const max=Math.max(1,...values.map(Math.abs));
+  ctx.strokeStyle='#71e9e9';ctx.lineWidth=canvas.classList.contains('detail-wave')?1.4:2;
+  ctx.beginPath();
+  values.forEach((value,i)=>{
+    const x=i/(values.length-1)*w,y=h/2-(value/max)*h*.445;
+    if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });ctx.stroke();
+}
+
+function selectStation(id) {
+  selected=id;
+  const row=records.find(item=>item.id===id);
+  if(row) globe.focus(row.row.lat,row.row.lon);
+  renderStations();
+}
+
+function renderStations() {
+  const list=by('station-list'), focused=document.activeElement?.dataset.station;
+  const labels=new Intl.DisplayNames([lang],{type:'region'});
+  const greece=records.filter(row=>row.row.cc==='GR').length;
+  text('total-count',records.length);text('greek-count',greece);text('world-count',records.length-greece);
+  if(!records.length) list.replaceChildren(elm('p',word('noRows')));
+  else list.replaceChildren(...records.map((item,index)=>{
+    const control=elm('button',undefined,'station-card');
+    control.type='button';control.dataset.station=item.id;
+    control.setAttribute('aria-pressed',String(item.id===selected));
+    const mark=elm('span',flag(item.row.cc),'flag');mark.setAttribute('aria-hidden','true');
+    const caption=elm('span',undefined,'station-name');
+    caption.append(elm('strong',name(item)),elm('small',`${item.id} · ${role(index)}`));
+    const canvas=elm('canvas',undefined,'wave-mini');canvas.width=112;canvas.height=34;canvas.setAttribute('aria-hidden','true');
+    const status=elm('span',word(item.availability),'card-status');status.dataset.state=item.availability;
+    control.append(mark,caption,canvas,status);
+    control.addEventListener('click',()=>selectStation(item.id));
+    line(canvas,item.waveform);
+    return control;
+  }));
+  if(focused) [...list.children].find(button=>button.dataset.station===focused)?.focus({preventScroll:true});
+  globe.setStations(records,selected);
+  const expanded=by('station-details'), item=records.find(row=>row.id===selected);
+  if(!item) {expanded.replaceChildren(elm('p',word('selectStation')));return;}
+  const heading=elm('h3',`${name(item)} · ${item.id}`);
+  const wave=elm('canvas',undefined,'detail-wave');wave.width=360;wave.height=58;
+  wave.setAttribute('role','img');wave.setAttribute('aria-label',word('waveform'));
+  const info=elm('dl',undefined,'detail-grid');
+  function add(key,value,wide=false) {
+    const cell=elm('div',undefined,wide?'wide':undefined), detail=elm('dd');
+    if(value instanceof Node)detail.append(value);else detail.textContent=value;
+    cell.append(elm('dt',word(key)),detail);info.append(cell);
+  }
+  const stationIndex=records.indexOf(item);
+  add('waveform',wave,true);
+  add('country',`${flag(item.row.cc)} ${labels.of(item.row.cc)}`);
+  add('place',`${item.row.lat.toFixed(3)}, ${item.row.lon.toFixed(3)}`);
+  add('network',`${item.id.split('.')[0]} / ${item.id.split('.').at(-1)}`);
+  add('provider',item.row.label);
+  add('instrument',role(stationIndex));
+  const activityMeter=elm('meter');activityMeter.min=0;activityMeter.max=1;activityMeter.value=activity.get(item.id)||0;
+  activityMeter.id='instrument-activity';activityMeter.setAttribute('aria-label',word('activity'));
+  add('activity',activityMeter);
+  add('collected',iso(item.received));
+  add('delay',clock((Date.now()-item.windowEnd)/1000));
+  add('window',`${iso(item.windowStart)} – ${iso(item.windowEnd,true)}`,true);
+  add('status',word(item.availability));add('transfer',item.transport);
+  add('validation',word('valid'));add('size',`${(item.size/1024).toFixed(1)} KiB`);
+  add('SHA-256',elm('code',item.sha256),true);
+  expanded.replaceChildren(heading,info);line(wave,item.waveform);
+}
+
+function renderPlayer() {
+  const current=records.find(row=>row.availability==='recent')?.availability||
+    records.find(row=>row.availability==='delayed')?.availability||records[0]?.availability||acquisition;
+  const badge=by('data-badge');badge.dataset.state=current;
+  text('data-state',word(current));
+  text('engine-state',word(interrupted?'audioInterrupted':currentState)+(audio.playing&&audio.quality==='synthetic'?` · ${word('synthetic')}`:''));
+  text('track-name',STYLE[prefs.channel].name);
+  by('play').dataset.playing=String(audio.playing&&!interrupted);
+  by('play').setAttribute('aria-label',word(interrupted?'resume':audio.playing?'pause':'play'));
+  by('mute').setAttribute('aria-pressed',String(prefs.mute));
+  by('mute').setAttribute('aria-label',word(prefs.mute?'unmute':'mute'));
+  text('mute',prefs.mute?'◖×':'◖))');
+}
+function settings() {
+  globe.setSettings({graphics:prefs.graphics&&!prefs.eco,effects:prefs.effects&&!prefs.eco,rotate:prefs.rotate,low:prefs.low||prefs.eco});
+  save();
+}
+for(const key of ['graphics','effects','rotate','low','eco']) {
+  by(key).checked=prefs[key];
+  by(key).addEventListener('change',()=>{prefs[key]=by(key).checked;settings();});
+}
+settings();
+by('channel').value=prefs.channel;
+by('source').value=prefs.source;
+by('volume').value=prefs.volume;
+by('buffer-setting').value=String(prefs.bufferSeconds);
+by('buffer-setting').addEventListener('change',()=>{
+  prefs.bufferSeconds=Number(by('buffer-setting').value);
+  audio.bufferSeconds=prefs.bufferSeconds;
+  if(audio.queue)audio.queue=[];
+  audio.fill();save();
+});
+by('play').addEventListener('click',togglePlay);
+function syncAudioContext() {
+  const state=audio.context?.state;
+  interrupted=audio.playing&&Boolean(audio.layer)&&(state==='interrupted'||state==='suspended');
+  if(state==='running'&&audio.playing)audio.tick();
+  renderPlayer();updateMedia();
+}
+function observeAudioContext() {
+  if(!audio.context||observedContext===audio.context)return;
+  observedContext?.removeEventListener('statechange',syncAudioContext);
+  observedContext=audio.context;
+  observedContext.addEventListener('statechange',syncAudioContext);
+}
+async function resumeAudio() {
+  try {await audio.context?.resume();}
+  catch { /* An explicit Play gesture remains available. */ }
+  syncAudioContext();
+}
+async function togglePlay() {
+  if(audio.playing) {
+    if(interrupted){await resumeAudio();return;}
+    renderedTime+=(performance.now()-playingFrom)/1000;playingFrom=0;
+    audio.pause();syncAudioContext();return;
+  }
+  if(navigator.audioSession) {
+    try {navigator.audioSession.type='playback';} catch { /* API is optional. */ }
+  }
+  playingFrom=performance.now();
+  try {
+    const start=audio.start(prefs.channel);
+    observeAudioContext();
+    await start;
+  } catch {audio.pause();currentState='audioError';playingFrom=0;}
+  syncAudioContext();
+}
+function updateMedia() {
+  if('mediaSession' in navigator) {
+    try {
+      navigator.mediaSession.metadata=new MediaMetadata({title:STYLE[prefs.channel].name,
+        artist:`${word('brand')} · dOs.Gr`,artwork:[{src:new URL('assets/apple-touch-icon.png',root).href,sizes:'180x180',type:'image/png'}]});
+      navigator.mediaSession.playbackState=audio.playing&&!interrupted?'playing':'paused';
+      navigator.mediaSession.setActionHandler('play',()=>{if(!audio.playing||interrupted)togglePlay();});
+      navigator.mediaSession.setActionHandler('pause',()=>{if(audio.playing&&!interrupted)togglePlay();});
+    } catch { /* Media Session support is optional. */ }
+  }
+}
+by('channel').addEventListener('change',async()=>{
+  prefs.channel=by('channel').value;save();
+  audio.channel=prefs.channel;
+  try {if(audio.playing)await audio.start(prefs.channel);}
+  catch {audio.pause();currentState='audioError';}
+  renderStations();renderPlayer();updateMedia();
+});
+by('source').addEventListener('change',()=>{
+  prefs.source=by('source').value;records=[];selected='';acquisition='waitingData';health='';
+  audio.clearForMode();save();
+  worker.postMessage({name:'mode',mode:prefs.source});renderStations();renderPlayer();
+});
+by('mute').addEventListener('click',()=>{prefs.mute=!prefs.mute;audio.setVolume(prefs.volume,prefs.mute);save();renderPlayer();});
+by('volume').addEventListener('input',()=>{prefs.volume=Number(by('volume').value);audio.setVolume(prefs.volume,prefs.mute);save();});
+by('refresh').addEventListener('click',()=>{
+  if(DEV)return;
+  worker.postMessage({name:'snapshot'});
+  by('refresh').animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:500});
+});
+by('zoom-plus').addEventListener('click',()=>globe.changeZoom(1.13));
+by('zoom-minus').addEventListener('click',()=>globe.changeZoom(.884));
+by('map-reset').addEventListener('click',()=>globe.focus(38,24));
+const dashboard=by('dashboard');
+const fullscreen=by('fullscreen');
+function expanded() {return document.fullscreenElement===dashboard||dashboard.classList.contains('expanded');}
+function syncFullscreen() {
+  fullscreen.setAttribute('aria-pressed',String(expanded()));
+  fullscreen.setAttribute('aria-label',word(expanded()?'exitFullscreen':'fullscreen'));
+}
+function expandInPage(value) {
+  dashboard.classList.toggle('expanded',value);
+  document.body.classList.toggle('player-expanded',value);
+  syncFullscreen();
+}
+fullscreen.addEventListener('click',async()=>{
+  if(dashboard.classList.contains('expanded')){expandInPage(false);return;}
+  if(document.fullscreenElement===dashboard){await document.exitFullscreen?.();return;}
+  if(dashboard.requestFullscreen&&!matchMedia('(pointer:coarse)').matches) {
+    try {await dashboard.requestFullscreen();return;}
+    catch { /* iPhone and embedded browsers can restrict DOM fullscreen. */ }
+  }
+  expandInPage(true);
+});
+document.addEventListener('fullscreenchange',syncFullscreen);
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&dashboard.classList.contains('expanded'))expandInPage(false);
+});
+
+const spectrum=by('frequency'), ctx=spectrum.getContext('2d'), bins=new Uint8Array(128);
+function renderSpectrum() {
+  ctx.clearRect(0,0,spectrum.width,spectrum.height);
+  if(audio.analyzer&&audio.playing) audio.analyzer.getByteFrequencyData(bins);
+  else bins.fill(0);
+  spectrum.dataset.active=String(bins.some(value=>value>12));
+  const width=spectrum.width/74;
+  for(let i=0;i<74;i++) {
+    const idx=Math.floor((i/73)**1.56*111);
+    const v=bins[idx]/255,h=Math.max(1.15,v*spectrum.height*.94);
+    ctx.fillStyle=v>.01?`rgba(106,234,244,${.28+v*.63})`:'#2a445b';
+    ctx.fillRect(i*width,spectrum.height-h,width*.64,h);
+  }
+}
+let globeVisible=true, spectrumVisible=true;
+function syncVisibility() {
+  globe.setPaused(document.hidden||!globeVisible);
+}
+if('IntersectionObserver' in window) {
+  const observer=new IntersectionObserver(entries=>{
+    for(const entry of entries) {
+      if(entry.target===globe.stage)globeVisible=entry.isIntersecting;
+      else spectrumVisible=entry.isIntersecting;
+    }
+    syncVisibility();
+  });
+  observer.observe(globe.stage);observer.observe(spectrum);
+}
+setInterval(()=>{
+  if(document.hidden||interrupted)return;
+  const meter=by('instrument-activity');
+  if(audio.playing&&(meter||globeVisible&&globe.visible&&globe.effects)) {
+    const now=audio.context?.currentTime||0;
+    activity=new Map();
+    for(const item of audio.activity) if(item.t<=now&&now-item.t<=1.2) {
+      const strength=item.velocity/110*Math.exp(-3.2*(now-item.t));
+      activity.set(item.id,Math.max(strength,activity.get(item.id)||0));
+    }
+    globe.activity=activity;
+    if(meter)meter.value=activity.get(selected)||0;
+  }
+  if(!prefs.eco&&spectrumVisible&&(audio.playing||spectrum.dataset.active!=='false'))renderSpectrum();
+},70);
+setInterval(()=>{
+  if(prefs.eco&&!document.hidden&&spectrumVisible)renderSpectrum();
+  const extra=playingFrom?(performance.now()-playingFrom)/1000:0;
+  text('elapsed',clock(renderedTime+extra));text('last-update',iso(updated,true));text('next-update',next?clock((next-Date.now())/1000):'—');
+  const available=audio.queue?.length?audio.queue.at(-1).end-(audio.context?.currentTime||0):0;
+  text('buffer',available>0?clock(available):'—');text('connection',word(health||acquisition));
+},1000);
+document.addEventListener('visibilitychange',()=>{
+  syncVisibility();
+  if(!document.hidden&&audio.playing&&['suspended','interrupted'].includes(audio.context?.state))resumeAudio();
+});
+
+by('export').addEventListener('click',()=>{
+  const bundle=audio.proof();
+  if(!bundle.frames.length){editedProof='proofEmpty';text('proof-status',word(editedProof));return;}
+  const url=URL.createObjectURL(new Blob([JSON.stringify(encodeProof(bundle),null,2)],{type:'application/json'}));
+  const anchor=elm('a');anchor.href=url;anchor.download='seismoradio-evidence.json';
+  anchor.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+});
+by('verify').addEventListener('change',async()=>{
+  const file=by('verify').files[0];
+  if(!file)return;
+  try {if(file.size>35_000_000)throw Error('size');await verifyProof(JSON.parse(await file.text()));editedProof='proofOk';}
+  catch {editedProof='proofFail';}
+  text('proof-status',word(editedProof));by('verify').value='';
+});
+
+function translate(nextLanguage,push=false) {
+  lang=nextLanguage;
+  document.documentElement.lang=lang;
+  const target=new URL(lang==='en'?'en/':'./',root);
+  for(const node of document.querySelectorAll('[data-copy]')) node.textContent=word(node.dataset.copy);
+  for(const node of document.querySelectorAll('[data-label]')) node.setAttribute('aria-label',word(node.dataset.label));
+  by('refresh').title=word('dataCheck');
+  for(const code of ['el','en']) {
+    const link=by(`language-${code}`);
+    const url=new URL(code==='en'?'en/':'./',root);
+    url.search=location.search;link.href=url;
+    if(code===lang)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+  }
+  by('docs-link').href=new URL(lang==='en'?'README.md':'README.el.md',root);
+  document.title=word('title');
+  const prod=new URL(lang==='en'?'en/':'./','https://dos.gr/seismoradio/');
+  const image=`https://dos.gr/seismoradio/assets/og-${lang}.png`;
+  const values={
+    'meta[name=description]':word('description'),
+    'meta[property="og:title"]':word('title'),
+    'meta[property="og:site_name"]':word('brand'),
+    'meta[property="og:description"]':word('description'),
+    'meta[property="og:image"]':image,
+    'meta[property="og:image:secure_url"]':image,
+    'meta[property="og:image:alt"]':word('imageAlt'),
+    'meta[property="og:url"]':prod.href,
+    'meta[property="og:locale"]':lang==='en'?'en_GB':'el_GR',
+    'meta[property="og:locale:alternate"]':lang==='en'?'el_GR':'en_GB',
+    'meta[name="twitter:title"]':word('title'),
+    'meta[name="twitter:description"]':word('description'),
+    'meta[name="twitter:image"]':image,
+    'meta[name="twitter:image:alt"]':word('imageAlt'),
+  };
+  document.querySelector('link[rel=canonical]').href=prod.href;
+  for(const [selector,value] of Object.entries(values))document.querySelector(selector).content=value;
+  const rawSchema=document.querySelector('script[type="application/ld+json"]');
+  const schema=JSON.parse(rawSchema.textContent);
+  const names={name:word('brand'),alternateName:words.brand[lang==='en'?0:1]};
+  Object.assign(schema['@graph'][0],names);
+  Object.assign(schema['@graph'][1],names,{'@id':prod.href+'#application',url:prod.href,inLanguage:lang,
+    description:word('description'),image});
+  rawSchema.textContent=JSON.stringify(schema);
+  if(push){target.search=location.search;target.hash=location.hash;history.pushState(null,'',target);}
+  if(editedProof)text('proof-status',word(editedProof));
+  renderStations();renderPlayer();syncFullscreen();
+  if(audio.playing)updateMedia();
+}
+for(const lang of ['el','en']) by(`language-${lang}`).addEventListener('click',event=>{
+  if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();translate(lang,true);
+});
+window.addEventListener('popstate',()=>translate(/\/en\/?$/.test(location.pathname)?'en':'el'));
+function anchor() {
+  const id=location.hash.slice(1);
+  const detail=by(id);
+  if(detail?.tagName==='DETAILS')detail.open=true;
+}
+window.addEventListener('hashchange',anchor);anchor();
+mountSupport(document,root,word,window.SEISMORADIO_DONATE_CONFIG);
+translate(lang);
