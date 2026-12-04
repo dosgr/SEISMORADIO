@@ -26,3 +26,6 @@ Run `python3 tools/make_visuals.py --originals /path/to/texture-cache` from the 
 4d2158f59123dadf0696a1cf8909c45018a1de8d0daab40da04122a5aa7f27c6  night.jpg
 6480a5c2a404ddd95a9a34c1a3694d6cbdb30ebf1385a71bdf5b39a2798360e4  clouds.jpg
 ```
+
+## SEISMORADIO 2.0
+Τα δείγματα και η κρουστική απόκριση της νέας μηχανής τεκμηριώνονται στο [INSTRUMENT-LICENSES.el.md](INSTRUMENT-LICENSES.el.md).

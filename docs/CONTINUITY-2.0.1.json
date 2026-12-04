@@ -1,0 +1,97 @@
+[
+  {
+    "name": "ambient",
+    "count": 422,
+    "peak": 0.05538031458854675,
+    "maxQuiet": 0,
+    "boundaries": [
+      218.20736000000002
+    ],
+    "legacySections": [
+      57.0227,
+      63.02507999999999,
+      72.02868000000007,
+      69.02748000000003
+    ],
+    "breaks": 0,
+    "leadTurns": 0,
+    "renderedSeconds": 24
+  },
+  {
+    "name": "symphony",
+    "count": 675,
+    "peak": 0.11589301377534866,
+    "maxQuiet": 0,
+    "boundaries": [
+      200.65727999999993
+    ],
+    "legacySections": [
+      47.11625,
+      37.197039999999994,
+      32.23743999999999,
+      44.636449999999996,
+      49.59604999999996,
+      44.636449999999996
+    ],
+    "breaks": 0,
+    "leadTurns": 2,
+    "renderedSeconds": 24
+  },
+  {
+    "name": "space",
+    "count": 1317,
+    "peak": 0.09371542930603027,
+    "maxQuiet": 0,
+    "boundaries": [
+      201.1998
+    ],
+    "legacySections": [
+      44.12963,
+      61.051489999999994,
+      47.44109,
+      32.65906000000001,
+      37.16321000000002,
+      47.77944999999997
+    ],
+    "breaks": 14,
+    "leadTurns": 2,
+    "renderedSeconds": 24
+  },
+  {
+    "name": "traditional",
+    "count": 656,
+    "peak": 0.11099875718355179,
+    "maxQuiet": 0,
+    "boundaries": [
+      193.51444000000006
+    ],
+    "legacySections": [
+      84.98308,
+      78.43132,
+      48.73974999999999,
+      22.64891,
+      24.136179999999996
+    ],
+    "breaks": 0,
+    "leadTurns": 11,
+    "renderedSeconds": 24
+  },
+  {
+    "name": "bouzouki",
+    "count": 596,
+    "peak": 0.06125008314847946,
+    "maxQuiet": 0,
+    "boundaries": [
+      197.64766000000003
+    ],
+    "legacySections": [
+      89.15142999999999,
+      82.27832000000002,
+      51.627849999999995,
+      47.69748999999999
+    ],
+    "breaks": 8,
+    "leadTurns": 4,
+    "renderedSeconds": 24
+  }
+]

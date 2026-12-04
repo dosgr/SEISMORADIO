@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import {EarthAudio} from './audio.js';
+import {EarthAudio} from './audio.js?v=2.0.1';
 import {Globe} from './globe.js';
-import {STYLE} from './score.js';
-import {encodeProof,verifyProof} from './proof.js';
+import {STYLE} from './channel-info.js?v=2.0.1';
+import {encodeProof,verifyProof} from './proof.js?v=2.0.1';
 import {mountSupport} from './support.js';
 
 const root=new URL('../',import.meta.url);
-const words=await fetch(new URL('words.json',import.meta.url)).then(response=>response.json());
+const words=await fetch(new URL('words.json?v=2.0.1',import.meta.url)).then(response=>response.json());
 const by=id=>document.getElementById(id);
 let lang=document.documentElement.lang==='en'?'en':'el';
 const word=key=>words[key]?.[lang==='en'?1:0]||key;
@@ -31,7 +31,6 @@ function elm(type,text,className) {
   return node;
 }
 function name(row) {return row.row[lang==='el'?'el':'en'];}
-function role(index) {return word(STYLE[prefs.channel].roles[index%7]);}
 function flag(code) {return /^[A-Z]{2}$/.test(code)?String.fromCodePoint(...[...code].map(c=>127397+c.charCodeAt(0))):'🌐';}
 function text(id,value) {by(id).textContent=value;}
 function iso(time,clock=false) {
@@ -94,13 +93,13 @@ function renderStations() {
   const greece=records.filter(row=>row.row.cc==='GR').length;
   text('total-count',records.length);text('greek-count',greece);text('world-count',records.length-greece);
   if(!records.length) list.replaceChildren(elm('p',word('noRows')));
-  else list.replaceChildren(...records.map((item,index)=>{
+  else list.replaceChildren(...records.map(item=>{
     const control=elm('button',undefined,'station-card');
     control.type='button';control.dataset.station=item.id;
     control.setAttribute('aria-pressed',String(item.id===selected));
     const mark=elm('span',flag(item.row.cc),'flag');mark.setAttribute('aria-hidden','true');
     const caption=elm('span',undefined,'station-name');
-    caption.append(elm('strong',name(item)),elm('small',`${item.id} · ${role(index)}`));
+    caption.append(elm('strong',name(item)),elm('small',item.id));
     const canvas=elm('canvas',undefined,'wave-mini');canvas.width=112;canvas.height=34;canvas.setAttribute('aria-hidden','true');
     const status=elm('span',word(item.availability),'card-status');status.dataset.state=item.availability;
     control.append(mark,caption,canvas,status);
@@ -121,13 +120,12 @@ function renderStations() {
     if(value instanceof Node)detail.append(value);else detail.textContent=value;
     cell.append(elm('dt',word(key)),detail);info.append(cell);
   }
-  const stationIndex=records.indexOf(item);
   add('waveform',wave,true);
   add('country',`${flag(item.row.cc)} ${labels.of(item.row.cc)}`);
   add('place',`${item.row.lat.toFixed(3)}, ${item.row.lon.toFixed(3)}`);
   add('network',`${item.id.split('.')[0]} / ${item.id.split('.').at(-1)}`);
   add('provider',item.row.label);
-  add('instrument',role(stationIndex));
+  const instrument=elm('span','—');instrument.id='active-instrument';add('instrument',instrument);
   const activityMeter=elm('meter');activityMeter.min=0;activityMeter.max=1;activityMeter.value=activity.get(item.id)||0;
   activityMeter.id='instrument-activity';activityMeter.setAttribute('aria-label',word('activity'));
   add('activity',activityMeter);
@@ -300,13 +298,20 @@ setInterval(()=>{
   if(audio.playing&&(meter||globeVisible&&globe.visible&&globe.effects)) {
     const now=audio.context?.currentTime||0;
     activity=new Map();
+    let playedInstrument='';
     for(const item of audio.activity) if(item.t<=now&&now-item.t<=1.2) {
+      if(item.id===selected) playedInstrument=item.instrument;
       const strength=item.velocity/110*Math.exp(-3.2*(now-item.t));
       activity.set(item.id,Math.max(strength,activity.get(item.id)||0));
     }
     globe.activity=activity;
-    if(meter)meter.value=activity.get(selected)||0;
+    if(meter){
+      meter.value=activity.get(selected)||0;
+      const instrument=playedInstrument?word(playedInstrument):'—';
+      if(by('active-instrument').textContent!==instrument) text('active-instrument',instrument);
+    }
   }
+  if(meter&&!audio.playing){meter.value=0;if(by('active-instrument').textContent!=='—')text('active-instrument','—');}
   if(!prefs.eco&&spectrumVisible&&(audio.playing||spectrum.dataset.active!=='false'))renderSpectrum();
 },70);
 setInterval(()=>{

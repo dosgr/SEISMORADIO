@@ -7,3 +7,5 @@
 - Seismic archives and runtime data are provided by the contributing networks and data centers. See [DATA.md](docs/DATA.md), the accompanying manifest and the catalog for network credits, dates and provider URLs.
 
 - Public optional-support settings and QR artwork mirror the deployed SEISMO service. Provider logos identify public support methods and are credited to the respective rights holders. See [SUPPORT.md](docs/SUPPORT.md).
+
+- For the additional instrument banks in 2.0.1, see [instrument credits](docs/INSTRUMENT-LICENSES.el.md).

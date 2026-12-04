@@ -56,7 +56,7 @@ for i,lang in enumerate(("el","en")):
         {"@type":"WebSite","@id":origin+"#site","name":brand,"alternateName":words["brand"][1-i],"url":origin,"inLanguage":["el","en"]},
         {"@type":"WebApplication","@id":url+"#application","name":brand,"alternateName":words["brand"][1-i],"url":url,"inLanguage":lang,
          "description":description,"applicationCategory":"MultimediaApplication","operatingSystem":"Web",
-         "softwareVersion":"1.0.0","isAccessibleForFree":True,"image":image,"isPartOf":{"@id":origin+"#site"},
+         "softwareVersion":"2.0.1","isAccessibleForFree":True,"image":image,"isPartOf":{"@id":origin+"#site"},
          "provider":{"@type":"Organization","name":"dOs.Gr","url":"https://dos.gr/"}}]}
     head+=f'\n<script type="application/ld+json">{json.dumps(graph,ensure_ascii=False)}</script>'
     template=(root/"tools/page.html").read_text()

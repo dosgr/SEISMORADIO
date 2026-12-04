@@ -47,7 +47,7 @@
           <button type="button" class="small-icon full" id="fullscreen" data-label="fullscreen" aria-label="{{fullscreen}}">⛶</button>
         </div>
         <div class="selects">
-          <label><span data-copy="channel">{{channel}}</span><select id="channel"><option value="ambient" data-copy="ambient">{{ambient}}</option><option value="symphony" data-copy="symphony">{{symphony}}</option><option value="space" data-copy="space">{{space}}</option></select></label>
+          <label><span data-copy="channel">{{channel}}</span><select id="channel"><option value="ambient" data-copy="ambient">{{ambient}}</option><option value="symphony" data-copy="symphony">{{symphony}}</option><option value="space" data-copy="space">{{space}}</option><option value="traditional" data-copy="traditional">{{traditional}}</option><option value="bouzouki" data-copy="bouzouki">{{bouzouki}}</option></select></label>
           <label><span data-copy="source">{{source}}</span><select id="source"><option value="priority" data-copy="priority">{{priority}}</option><option value="greece" data-copy="greece">{{greece}}</option><option value="global" data-copy="global">{{global}}</option></select></label>
         </div>
         <details id="settings" class="settings"><summary data-copy="settings">{{settings}}</summary>
@@ -104,7 +104,7 @@
 <footer>
   <div class="footer-inner">
     <div><a class="brand" href="@BASE@" aria-label="{{brand}}" data-label="brand"><img src="@BASE@assets/favicon.svg" width="34" height="34" alt=""><b data-copy="brand">{{brand}}</b></a><p data-copy="developed">{{developed}}</p><p><span data-copy="by">{{by}}</span> <a href="https://dos.gr/">dOs.Gr</a></p></div>
-    <div class="foot-links"><a href="@BASE@@README@" id="docs-link" data-copy="docs">{{docs}}</a><a href="@BASE@CHANGELOG.md" data-copy="changes">{{changes}}</a><a href="@BASE@docs/SEISMORADIO-source.zip" data-copy="code">{{code}}</a><a href="@BASE@docs/ASSETS.md" data-copy="licenses">{{licenses}}</a><a href="@BASE@LICENSE">AGPL v3</a><a href="@BASE@docs/LICENSE-CONTENT">CC BY-SA 4.0</a><a href="https://dos.gr/" data-copy="contact">{{contact}}</a><span>v1.0.0</span></div>
+    <div class="foot-links"><a href="@BASE@@README@" id="docs-link" data-copy="docs">{{docs}}</a><a href="@BASE@CHANGELOG.md" data-copy="changes">{{changes}}</a><a href="@BASE@docs/SEISMORADIO-source.zip" data-copy="code">{{code}}</a><a href="@BASE@docs/ASSETS.md" data-copy="licenses">{{licenses}}</a><a href="@BASE@LICENSE">AGPL v3</a><a href="@BASE@docs/LICENSE-CONTENT">CC BY-SA 4.0</a><a href="https://dos.gr/" data-copy="contact">{{contact}}</a><span>v2.0.1</span></div>
     <section class="footer-credits">
       <p><span data-copy="creatorCredit">{{creatorCredit}}</span> | <a href="https://lyk.gr/">Lyk.Gr</a></p>
       <p data-copy="gptCredit">{{gptCredit}}</p>
@@ -115,5 +115,5 @@
   </div>
 </footer>
 <script src="@BASE@src/support-config.js"></script>
-<script type="module" src="@BASE@src/app.js"></script>
+<script type="module" src="@BASE@src/app.js?v=2.0.1"></script>
 </body></html>
