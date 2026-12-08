@@ -52,3 +52,33 @@
 (ↄ) [Copyleft](https://en.wikipedia.org/wiki/Copyleft) 2026–2027
 
 **Developed in Greece 🇬🇷 — Powered by the Earth 🌍**
+
+
+## Citation / Βιβλιογραφική αναφορά
+
+[![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24962075.svg)](https://doi.org/10.5281/zenodo.24962075)
+
+Use the DOI for the archived release you used. Για την παραπομπή σου χρησιμοποίησε το DOI της έκδοσης που χρησιμοποίησες. [Concept DOI](https://doi.org/10.5281/zenodo.24962075) · [CITATION.cff](CITATION.cff).
+
+### Archival & Preservation / Αρχειοθέτηση
+
+Versions ending in `-archive.1` are documented archival source variants with original neutral support icons. Each ZIP contains the original release, commit, and per-file checksums in `ARCHIVAL-VARIANT.md`.
+
+Οι εκδόσεις με κατάληξη `-archive.1` είναι τεκμηριωμένα αρχειακά αντίγραφα με ουδέτερα γραφικά υποστήριξης. Το αρχικό release, το commit και τα αποτυπώματα ανά αρχείο περιγράφονται στο `ARCHIVAL-VARIANT.md`.
+
+- [v1.0.0](https://github.com/dosgr/SEISMORADIO/releases/tag/v1.0.0) · [v1.0.0-archive.1 — 10.5281/zenodo.24962076](https://doi.org/10.5281/zenodo.24962076)
+- [v2.0.1](https://github.com/dosgr/SEISMORADIO/releases/tag/v2.0.1) · [v2.0.1-archive.1 — 10.5281/zenodo.24962102](https://doi.org/10.5281/zenodo.24962102)
+- [v2.0.2](https://github.com/dosgr/SEISMORADIO/releases/tag/v2.0.2) · [v2.0.2-archive.1 — 10.5281/zenodo.24962150](https://doi.org/10.5281/zenodo.24962150)
+
+Kekempanos, L. (2026). *SEISMORADIO – Σεισμοράδιο* (v2.0.2-archive.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24962150
+
+```bibtex
+@software{kekempanos2026seismoradio,
+  author = {Kekempanos, Lykourgos},
+  title = {SEISMORADIO – Σεισμοράδιο},
+  year = {2026},
+  version = {v2.0.2-archive.1},
+  doi = {10.5281/zenodo.24962150},
+  publisher = {Zenodo}
+}
+```
