@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: If you use this software, cite the DOI of the archived version you used.
+message: "Use the DOI of the archived version you used. The preferred citation below is for the latest archived version, and the concept DOI covers all archived versions."
 type: software
 title: SEISMORADIO – Σεισμοράδιο
 authors:
@@ -8,3 +8,20 @@ authors:
 doi: 10.5281/zenodo.24962075
 repository-code: https://github.com/dosgr/SEISMORADIO
 url: https://dos.gr/seismoradio/
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25023557
+    description: "Zenodo version DOI for v3.0.0-archive.1, the archival source variant of GitHub release v3.0.0."
+preferred-citation:
+  type: software
+  title: "SEISMORADIO – Σεισμοράδιο — The Infinite Orchestra ∞"
+  authors:
+    - family-names: Kekempanos
+      given-names: Lykourgos
+  version: "v3.0.0-archive.1"
+  date-released: "2026-12-09"
+  doi: 10.5281/zenodo.25023557
+  publisher:
+    name: Zenodo
+  url: https://zenodo.org/records/25023557
+  repository-code: https://github.com/dosgr/SEISMORADIO/releases/tag/v3.0.0

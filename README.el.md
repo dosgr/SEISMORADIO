@@ -75,9 +75,10 @@
 
 ## Citation / Βιβλιογραφική αναφορά
 
-[![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24962075.svg)](https://doi.org/10.5281/zenodo.24962075)
+[![Zenodo Version DOI (v3.0.0-archive.1)](https://zenodo.org/badge/DOI/10.5281/zenodo.25023557.svg)](https://doi.org/10.5281/zenodo.25023557)
+[![Zenodo Concept DOI (all versions)](https://zenodo.org/badge/DOI/10.5281/zenodo.24962075.svg)](https://doi.org/10.5281/zenodo.24962075)
 
-Use the DOI for the archived release you used. Για την παραπομπή σου χρησιμοποίησε το DOI της έκδοσης που χρησιμοποίησες. [Concept DOI](https://doi.org/10.5281/zenodo.24962075) · [CITATION.cff](CITATION.cff).
+Για παραπομπή σε συγκεκριμένη αρχειακή έκδοση, χρησιμοποίησε το DOI της έκδοσης που χρησιμοποίησες. Το [Version DOI](https://doi.org/10.5281/zenodo.25023557) αντιστοιχεί στην έκδοση `v3.0.0-archive.1`. Το [Concept DOI](https://doi.org/10.5281/zenodo.24962075) καλύπτει όλες τις αρχειακές εκδόσεις. [Εγγραφή στο Zenodo](https://zenodo.org/records/25023557) · [CITATION.cff](CITATION.cff).
 
 ### Archival & Preservation / Αρχειοθέτηση
 
@@ -88,16 +89,19 @@ Versions ending in `-archive.1` are documented archival source variants with ori
 - [v1.0.0](https://github.com/dosgr/SEISMORADIO/releases/tag/v1.0.0) · [v1.0.0-archive.1 — 10.5281/zenodo.24962076](https://doi.org/10.5281/zenodo.24962076)
 - [v2.0.1](https://github.com/dosgr/SEISMORADIO/releases/tag/v2.0.1) · [v2.0.1-archive.1 — 10.5281/zenodo.24962102](https://doi.org/10.5281/zenodo.24962102)
 - [v2.0.2](https://github.com/dosgr/SEISMORADIO/releases/tag/v2.0.2) · [v2.0.2-archive.1 — 10.5281/zenodo.24962150](https://doi.org/10.5281/zenodo.24962150)
+- [v3.0.0](https://github.com/dosgr/SEISMORADIO/releases/tag/v3.0.0) · [v3.0.0-archive.1 — 10.5281/zenodo.25023557](https://doi.org/10.5281/zenodo.25023557)
 
-Kekempanos, L. (2026). *SEISMORADIO – Σεισμοράδιο* (v2.0.2-archive.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24962150
+Η `v3.0.0-archive.1` είναι η τεκμηριωμένη αρχειακή παραλλαγή του πηγαίου κώδικα της επίσημης έκδοσης [v3.0.0](https://github.com/dosgr/SEISMORADIO/releases/tag/v3.0.0) στο GitHub. Χρησιμοποιεί ουδέτερα εικονίδια υποστήριξης και παραλείπει τους συνδέσμους και τους κωδικούς QR για πληρωμές. Οι διαφορές περιγράφονται στο `ARCHIVAL-VARIANT.md`.
+
+Kekempanos, L. (2026). *SEISMORADIO – Σεισμοράδιο — The Infinite Orchestra ∞* (Version v3.0.0-archive.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25023557
 
 ```bibtex
 @software{kekempanos2026seismoradio,
   author = {Kekempanos, Lykourgos},
-  title = {SEISMORADIO – Σεισμοράδιο},
+  title = {SEISMORADIO – Σεισμοράδιο — The Infinite Orchestra ∞},
   year = {2026},
-  version = {v2.0.2-archive.1},
-  doi = {10.5281/zenodo.24962150},
+  version = {v3.0.0-archive.1},
+  doi = {10.5281/zenodo.25023557},
   publisher = {Zenodo}
 }
 ```
