@@ -2,6 +2,7 @@ DirectoryIndex index.html
 <IfModule mod_mime.c>
   AddType application/javascript .js .mjs
   AddType application/json .json
+  AddType application/manifest+json .webmanifest
   AddType image/webp .webp
   AddType application/octet-stream .mseed
   AddType text/plain .md

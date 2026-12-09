@@ -9,3 +9,7 @@
 - Public optional-support settings and QR artwork mirror the deployed SEISMO service. Provider logos identify public support methods and are credited to the respective rights holders. See [SUPPORT.md](docs/SUPPORT.md).
 
 - For the additional instrument banks in 2.0.1, see [instrument credits](docs/INSTRUMENT-LICENSES.el.md).
+
+- `vendor/qrcode-generator.mjs`: QR Code Generator 2.0.4 by Kazuhiko Arase, MIT.
+  Source: <https://github.com/kazuhikoarase/qrcode-generator>.
+  The corresponding permission notice is included in `vendor/qrcode-generator-LICENSE.txt`.

@@ -1,4 +1,19 @@
-# ΣΕΙΣΜΟΡΑΔΙΟ — Ο ήχος του πλανήτη μας
+# SEISMORADIO v3.0.0 — The Infinite Orchestra ∞
+
+36 κανάλια Infinite Orchestra, πέντε αυθεντικά κανάλια Classic Engine, 20 κανάλια χαλάρωσης, Offline βιβλιοθήκη 2.462 πραγματικών παραθύρων miniSEED και δίγλωσσο σεισμολογικό παρατηρητήριο.
+
+[Ελληνικά](https://dos.gr/seismoradio/) · [English](https://dos.gr/seismoradio/en/) · [GitHub](https://github.com/dosgr/SEISMORADIO)
+
+[Καθαρή εγκατάσταση και επαναφορά](docs/CLEAN-EL.md) · [Παρατηρητήριο](docs/OBSERVATORY-EL.md) · [Οδηγός Offline](docs/OFFLINE-EL.md) · [Μουσικός κατάλογος](docs/Music-Catalogue-EL-EN.md) · [English](README.md)
+
+## Τεκμηρίωση προηγούμενων εκδόσεων
+
+# SEISMORADIO — The Infinite Orchestra ∞ v3.0.0
+
+21 κανάλια, 5 προγράμματα, νέα κοινή μουσική μηχανή Atlas. [Οδηγίες εγκατάστασης και χρήσης](docs/ATLAS-EL.md).
+
+Το παρακάτω ιστορικό περιγράφει την προηγούμενη εγκατάσταση και τα αρχικά κανάλια.
+
 
 **Έκδοση 2.0.2.** [Οδηγίες εγκατάστασης μέσω cPanel](INSTALL-cPanel.el.md) και [άδειες της νέας τράπεζας οργάνων](docs/INSTRUMENT-LICENSES.el.md).
 
@@ -52,6 +67,10 @@
 (ↄ) [Copyleft](https://en.wikipedia.org/wiki/Copyleft) 2026–2027
 
 **Developed in Greece 🇬🇷 — Powered by the Earth 🌍**
+
+[Atlas Earth · οδηγός](docs/ATLAS-EARTH-EL.md) · [Atlas Earth guide](docs/ATLAS-EARTH-EN.md)
+
+[Αυτόνομη λειτουργία](docs/OFFLINE-EL.md) · [Offline use](docs/OFFLINE-EN.md)
 
 
 ## Citation / Βιβλιογραφική αναφορά

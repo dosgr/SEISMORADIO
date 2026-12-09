@@ -1,12 +1,20 @@
+import {mountOfflineStorage} from './project/offline-storage.mjs';
+import {baseIds} from './orchestra/atlas-catalog.mjs';
 // SPDX-License-Identifier: AGPL-3.0-only
 import {EarthAudio} from './audio.js?v=2.0.2';
 import {Globe} from './globe.js';
+import {mountSharePanel} from './share-panel.mjs';
+import {programs} from './orchestra/orchestra-catalog.mjs';
+import {mountRestControls} from './project/rest-controls.mjs';
+import {atlasChannels} from './orchestra/atlas-catalog.mjs';
+import {renderAtlasOptions} from './orchestra/atlas-ui.mjs';
 import {STYLE} from './channel-info.js?v=2.0.2';
 import {encodeProof,verifyProof} from './proof.js?v=2.0.2';
 import {mountSupport} from './support.js';
 
 const root=new URL('../',import.meta.url);
-const words=await fetch(new URL('words.json?v=2.0.2',import.meta.url)).then(response=>response.json());
+const preferencesKey='seismoradio.preferences:'+root.pathname;
+const words=await fetch(new URL('words.json?v=3.0.0',import.meta.url)).then(response=>response.json());
 const by=id=>document.getElementById(id);
 let lang=document.documentElement.lang==='en'?'en':'el';
 const word=key=>words[key]?.[lang==='en'?1:0]||key;
@@ -14,15 +22,41 @@ const prefs={channel:'ambient',source:'priority',volume:.7,mute:false,graphics:t
   rotate:!matchMedia('(prefers-reduced-motion: reduce)').matches,low:innerWidth<730,eco:false,bufferSeconds:150};
 try {
   const previousKey=['earth','fm'].join('-')+'.preferences';
-  const prior=JSON.parse(localStorage.getItem('seismoradio.preferences')||localStorage.getItem(previousKey)||'{}');
+  const prior=JSON.parse(localStorage.getItem(preferencesKey)||localStorage.getItem('seismoradio.preferences')||localStorage.getItem(previousKey)||'{}');
   for(const key of Object.keys(prefs)) if(typeof prior[key]===typeof prefs[key]) prefs[key]=prior[key];
 } catch { /* Private browsing can disable local storage. */ }
-if(!Object.hasOwn(STYLE,prefs.channel)) prefs.channel='ambient';
+const knownChannel=id=>Object.hasOwn(STYLE,id)||Object.hasOwn(atlasChannels,id);
+const channelName=id=>atlasChannels[id]?.[lang]??STYLE[id]?.name??id;
+if(!knownChannel(prefs.channel)) prefs.channel='ambient';
+const initialChannel=new URLSearchParams(location.search).get('channel');
+if(initialChannel&&knownChannel(initialChannel))prefs.channel=initialChannel;
 if(!['priority','greece','global'].includes(prefs.source)) prefs.source='priority';
 if(![120,150,300].includes(prefs.bufferSeconds))prefs.bufferSeconds=150;
 prefs.volume=Math.max(0,Math.min(1,prefs.volume));
-const save=()=>{try{localStorage.setItem('seismoradio.preferences',JSON.stringify(prefs));}catch{}};
+const save=()=>{try{localStorage.setItem(preferencesKey,JSON.stringify(prefs));}catch{}};
 const DEV=new URLSearchParams(location.search).get('recordings')==='archive';
+const engineChoice=by('music-engine'), networkChoice=by('network-mode');
+const engineKey='atlas.engine:'+root.pathname;
+let engine='atlas',provenance='waitingData',playedOnce=false;
+let infiniteChannel=prefs.channel;
+try {if(localStorage.getItem(engineKey)==='classic')engine='classic';}catch{}
+const manuallyOffline=()=>networkChoice.value==='offline';
+const classicRadio=() => engine==='classic';
+function applyChannels(){
+  renderAtlasOptions(by('channel'),lang);
+  const channel=by('channel');
+  for(const group of channel.querySelectorAll('optgroup[data-atlas]'))group.disabled=group.hidden=classicRadio();
+  for(const id of baseIds){
+    const option=[...channel.options].find(item=>item.value===id);
+    option.textContent=word(id)+(classicRadio()?' (Classic v2)':'');
+  }
+  channel.value=prefs.channel;
+  by('orchestra-program').closest('label').hidden=classicRadio();
+}
+if(classicRadio()&&!baseIds.includes(prefs.channel))prefs.channel='ambient';
+engineChoice.value=engine;
+networkChoice.value='online';
+document.body.dataset.networkMode='online';
 
 function elm(type,text,className) {
   const node=document.createElement(type);
@@ -48,13 +82,22 @@ function clock(seconds) {
 let records=[], selected='', next=0, updated=NaN, acquisition='waitingData', health='', currentState='stopped';
 let activity=new Map(), renderedTime=0, playingFrom=0, editedProof='';
 let observedContext, interrupted=false;
+const programControl=by('orchestra-program');
+const legacyProgramKey='seismoradio.orchestra-program';
+const programKey=legacyProgramKey+':'+root.pathname;
+let program='original';
+try {const saved=localStorage.getItem(programKey)??localStorage.getItem(legacyProgramKey);if(Object.hasOwn(programs,saved))program=saved;} catch {}
+for(const [id,names] of Object.entries(programs))programControl.add(new Option(names[document.documentElement.lang==='el'?'el':'en'],id));
+programControl.value=program;
 const audio=new EarthAudio(state=>{currentState=state;renderPlayer();});
-audio.channel=prefs.channel;audio.volume=prefs.volume;audio.muted=prefs.mute;audio.bufferSeconds=prefs.bufferSeconds;
+audio.program=program;
+audio.engine=engine;audio.channel=prefs.channel;audio.volume=prefs.volume;audio.muted=prefs.mute;audio.bufferSeconds=prefs.bufferSeconds;
 const globe=new Globe(by('stage'),by('earth'),by('markers'),selectStation);
 by('stage').classList.remove('fallback');
 const worker=new Worker(new URL('data-worker.js',import.meta.url),{type:'module'});
 worker.onmessage=({data})=>{
   if(data.name==='records'&&data.mode===prefs.source) {
+    provenance=data.provenance??'waitingData';
     records=data.records;next=data.next;updated=records.length?Math.max(...records.map(row=>row.received)):NaN; acquisition=data.state;
     if(records.some(row=>row.transport==='SeedLink relay'&&row.availability==='recent'))health='connected';
     if(selected&&!records.some(row=>row.id===selected))selected='';
@@ -65,7 +108,36 @@ worker.onmessage=({data})=>{
   else if(data.name==='problem') {acquisition='dataError';renderPlayer();}
 };
 worker.onerror=()=>{acquisition='dataError';renderPlayer();};
-worker.postMessage({name:'begin',mode:prefs.source,archiveOnly:DEV});
+worker.postMessage({name:'begin',mode:prefs.source,archiveOnly:DEV,forceHistory:DEV,online:navigator.onLine,seed:audio.initialSeed});
+
+function setConnection(){
+  document.body.dataset.networkMode=manuallyOffline()?'offline':'online';
+  dispatchEvent(new Event('atlasconnection'));
+  worker.postMessage({name:'connection',online:navigator.onLine,archiveOnly:DEV||manuallyOffline()});
+  renderPlayer();
+}
+networkChoice.addEventListener('change',setConnection);
+addEventListener('online',setConnection);
+addEventListener('offline',setConnection);
+mountOfflineStorage();
+
+engineChoice.addEventListener('change',async()=>{
+  if(engine===engineChoice.value)return;
+  if(engine==='atlas')infiniteChannel=prefs.channel;
+  engine=engineChoice.value;
+  try {localStorage.setItem(engineKey,engine);}catch{}
+  if(classicRadio()&&!baseIds.includes(prefs.channel))prefs.channel='ambient';
+  if(!classicRadio()&&infiniteChannel)prefs.channel=infiniteChannel;
+  audio.engine=engine;
+  audio.channel=prefs.channel;
+  applyChannels();renderPlayer();save();
+  if(audio.playing){
+    try{await audio.start(prefs.channel,true);}
+    catch{audio.pause();currentState='audioError';renderPlayer();}
+  }
+  by('channel').dispatchEvent(new Event('atlas-channel-options'));
+  updateMedia();
+});
 
 function line(canvas, values) {
   const ctx=canvas.getContext('2d'), w=canvas.width,h=canvas.height;
@@ -142,9 +214,13 @@ function renderPlayer() {
   const current=records.find(row=>row.availability==='recent')?.availability||
     records.find(row=>row.availability==='delayed')?.availability||records[0]?.availability||acquisition;
   const badge=by('data-badge');badge.dataset.state=current;
-  text('data-state',word(current));
+  const names={live:'liveWave',recent:'recentWave',cached:'cachedWave',historical:'historicalWave'};
+  text('data-state',word(names[provenance]??current));
+  text('connection-state',word(manuallyOffline()?'offlineManual':navigator.onLine?'connectionUp':'connectionDown'));
+  if(audio.playing&&audio.rows.length&&currentState==='playing'&&audio.context?.state==='running')playedOnce=true;
+  by('play-cue').hidden=playedOnce;
   text('engine-state',word(interrupted?'audioInterrupted':currentState)+(audio.playing&&audio.quality==='synthetic'?` · ${word('synthetic')}`:''));
-  text('track-name',STYLE[prefs.channel].name);
+  text('track-name',channelName(prefs.channel));
   by('play').dataset.playing=String(audio.playing&&!interrupted);
   by('play').setAttribute('aria-label',word(interrupted?'resume':audio.playing?'pause':'play'));
   by('mute').setAttribute('aria-pressed',String(prefs.mute));
@@ -152,15 +228,18 @@ function renderPlayer() {
   text('mute',prefs.mute?'◖×':'◖))');
 }
 function settings() {
-  globe.setSettings({graphics:prefs.graphics&&!prefs.eco,effects:prefs.effects&&!prefs.eco,rotate:prefs.rotate,low:prefs.low||prefs.eco});
+  const night=document.body.classList.contains('night-listening');
+  globe.setSettings({graphics:prefs.graphics&&!prefs.eco&&!night,effects:prefs.effects&&!prefs.eco&&!night,rotate:prefs.rotate&&!night,low:prefs.low||prefs.eco||night});
   save();
 }
 for(const key of ['graphics','effects','rotate','low','eco']) {
   by(key).checked=prefs[key];
   by(key).addEventListener('change',()=>{prefs[key]=by(key).checked;settings();});
 }
+mountRestControls(()=>{if(audio.playing)audio.pause(2.4);},root.pathname);
+document.addEventListener('nightappearance',settings);
 settings();
-by('channel').value=prefs.channel;
+applyChannels();
 by('source').value=prefs.source;
 by('volume').value=prefs.volume;
 by('buffer-setting').value=String(prefs.bufferSeconds);
@@ -208,7 +287,7 @@ async function togglePlay() {
 function updateMedia() {
   if('mediaSession' in navigator) {
     try {
-      navigator.mediaSession.metadata=new MediaMetadata({title:STYLE[prefs.channel].name,
+      navigator.mediaSession.metadata=new MediaMetadata({title:channelName(prefs.channel),
         artist:`${word('brand')} · dOs.Gr`,artwork:[{src:new URL('assets/apple-touch-icon.png',root).href,sizes:'180x180',type:'image/png'}]});
       navigator.mediaSession.playbackState=audio.playing&&!interrupted?'playing':'paused';
       navigator.mediaSession.setActionHandler('play',()=>{if(!audio.playing||interrupted)togglePlay();});
@@ -216,8 +295,12 @@ function updateMedia() {
     } catch { /* Media Session support is optional. */ }
   }
 }
+programControl.addEventListener('change',()=>{
+  audio.setProgram(programControl.value);
+  try {localStorage.setItem(programKey,programControl.value);} catch {}
+});
 by('channel').addEventListener('change',async()=>{
-  prefs.channel=by('channel').value;save();
+  prefs.channel=by('channel').value;if(!classicRadio())infiniteChannel=prefs.channel;save();
   audio.channel=prefs.channel;
   try {if(audio.playing)await audio.start(prefs.channel);}
   catch {audio.pause();currentState='audioError';}
@@ -231,7 +314,7 @@ by('source').addEventListener('change',()=>{
 by('mute').addEventListener('click',()=>{prefs.mute=!prefs.mute;audio.setVolume(prefs.volume,prefs.mute);save();renderPlayer();});
 by('volume').addEventListener('input',()=>{prefs.volume=Number(by('volume').value);audio.setVolume(prefs.volume,prefs.mute);save();});
 by('refresh').addEventListener('click',()=>{
-  if(DEV)return;
+  if(DEV||manuallyOffline()||!navigator.onLine)return;
   worker.postMessage({name:'snapshot'});
   by('refresh').animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:500});
 });
@@ -312,10 +395,10 @@ setInterval(()=>{
     }
   }
   if(meter&&!audio.playing){meter.value=0;if(by('active-instrument').textContent!=='—')text('active-instrument','—');}
-  if(!prefs.eco&&spectrumVisible&&(audio.playing||spectrum.dataset.active!=='false'))renderSpectrum();
+  if(!prefs.eco&&!document.body.classList.contains('night-listening')&&spectrumVisible&&(audio.playing||spectrum.dataset.active!=='false'))renderSpectrum();
 },70);
 setInterval(()=>{
-  if(prefs.eco&&!document.hidden&&spectrumVisible)renderSpectrum();
+  if(prefs.eco&&!document.hidden&&!document.body.classList.contains('night-listening')&&spectrumVisible)renderSpectrum();
   const extra=playingFrom?(performance.now()-playingFrom)/1000:0;
   text('elapsed',clock(renderedTime+extra));text('last-update',iso(updated,true));text('next-update',next?clock((next-Date.now())/1000):'—');
   const available=audio.queue?.length?audio.queue.at(-1).end-(audio.context?.currentTime||0):0;
@@ -344,6 +427,8 @@ by('verify').addEventListener('change',async()=>{
 function translate(nextLanguage,push=false) {
   lang=nextLanguage;
   document.documentElement.lang=lang;
+  applyChannels();
+  for(const option of programControl.options)option.textContent=programs[option.value][lang];
   const target=new URL(lang==='en'?'en/':'./',root);
   for(const node of document.querySelectorAll('[data-copy]')) node.textContent=word(node.dataset.copy);
   for(const node of document.querySelectorAll('[data-label]')) node.setAttribute('aria-label',word(node.dataset.label));
@@ -356,8 +441,9 @@ function translate(nextLanguage,push=false) {
   }
   by('docs-link').href=new URL(lang==='en'?'README.md':'README.el.md',root);
   document.title=word('title');
-  const prod=new URL(lang==='en'?'en/':'./','https://dos.gr/seismoradio/');
-  const image=`https://dos.gr/seismoradio/assets/og-${lang}.png`;
+  const publicRoot=document.querySelector('link[hreflang="x-default"]').href;
+  const prod=new URL(lang==='en'?'en/':'./',publicRoot);
+  const image=new URL('assets/og-'+lang+'.png',publicRoot).href;
   const values={
     'meta[name=description]':word('description'),
     'meta[property="og:title"]':word('title'),
@@ -401,3 +487,4 @@ function anchor() {
 window.addEventListener('hashchange',anchor);anchor();
 mountSupport(document,root,word,window.SEISMORADIO_DONATE_CONFIG);
 translate(lang);
+mountSharePanel(root,by('channel'));

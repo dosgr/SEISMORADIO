@@ -1,0 +1,18 @@
+# SEISMORADIO v3.0.0 — The Infinite Orchestra ∞
+
+**Official stable release · 2026-12-09**  
+Build `atlas-earth-observatory-20261209-release`
+
+[Ελληνικά](https://dos.gr/seismoradio/) · [English](https://dos.gr/seismoradio/en/)
+
+- Νέα Infinite Orchestra με 36 κανάλια, 20 κανάλια Γαλήνης και προαιρετική Classic Engine με τα πέντε κλασικά κανάλια.
+- Προσωπική σύνθεση από πραγματικές κυματομορφές, ιστορική βιβλιοθήκη 2.462 παραθύρων και επαληθευμένη Offline προετοιμασία.
+- Δίγλωσσο, ανεξάρτητο παρατηρητήριο Ελλάδας και κόσμου με φίλτρα, χάρτη και τοπικό υπόβαθρο.
+- Καθαρή εγκατάσταση μέσω cPanel. Επαλήθευσε τα SHA-256 και κράτησε αντίγραφο των ρυθμίσεων και της ιδιωτικής κατάταξης πριν από τη διαγραφή.
+
+- Infinite Orchestra with 36 channels, 20 serenity channels and the five original channels in Classic Engine.
+- Personal music from authentic waveforms, a historical library of 2,462 windows and verified offline preparation.
+- An independent bilingual Greece and worldwide earthquake observatory, with filters and local map assets.
+- Clean cPanel installation. Verify the SHA-256 checksums and back up your settings and private ranking data where applicable.
+
+[Clean installation and rollback](docs/CLEAN-EN.md) · [Καθαρή εγκατάσταση και επαναφορά](docs/CLEAN-EL.md)

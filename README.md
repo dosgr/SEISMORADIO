@@ -1,4 +1,19 @@
-# SEISMORADIO — The Sound of Our Planet
+# SEISMORADIO v3.0.0 — The Infinite Orchestra ∞
+
+36 Infinite Orchestra channels, five original Classic Engine channels, 20 relaxation channels, an offline library of 2,462 authentic miniSEED windows and a bilingual earthquake observatory.
+
+[Ελληνικά](https://dos.gr/seismoradio/) · [English](https://dos.gr/seismoradio/en/) · [GitHub](https://github.com/dosgr/SEISMORADIO)
+
+[Clean installation and rollback](docs/CLEAN-EN.md) · [Observatory](docs/OBSERVATORY-EN.md) · [Offline guide](docs/OFFLINE-EN.md) · [Music catalogue](docs/Music-Catalogue-EL-EN.md) · [Ελληνικά](README.el.md)
+
+## Previous release documentation
+
+# SEISMORADIO — The Infinite Orchestra ∞ v3.0.0
+
+21 channels, 5 programs and the shared Atlas music engine. [Installation and user guide](docs/ATLAS-EN.md).
+
+The historical material below describes the previous deployment and the original channels.
+
 
 **Version 2.0.2.** Five channels, including Greek Traditional and Greek Bouzouki. See the [cPanel instructions](INSTALL-cPanel.el.md) and [instrument credits](docs/INSTRUMENT-LICENSES.el.md).
 
@@ -52,6 +67,14 @@ With the assistance of GPT.
 (ↄ) [Copyleft](https://en.wikipedia.org/wiki/Copyleft) 2026–2027
 
 **Developed in Greece 🇬🇷 — Powered by the Earth 🌍**
+
+[Atlas Earth · οδηγός](docs/ATLAS-EARTH-EL.md) · [Atlas Earth guide](docs/ATLAS-EARTH-EN.md)
+
+[Αυτόνομη λειτουργία](docs/OFFLINE-EL.md) · [Offline use](docs/OFFLINE-EN.md)
+
+## Earthquake observatory
+
+Open **Earthquakes in Greece and Worldwide** before or during listening. The map uses a local vector basemap, EMSC in the Greek region and USGS worldwide. See [the observatory guide](docs/OBSERVATORY-EN.md) and [the Greek guide](docs/OBSERVATORY-EL.md).
 
 
 ## Citation / Βιβλιογραφική αναφορά

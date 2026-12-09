@@ -1,3 +1,25 @@
+## 3.0.0 — 2026-12-09
+
+### atlas-earth-offline-20261209
+
+- Restored the tagged Classic composer as a selectable engine.
+- Added verified preparation for offline use and bundled genuine historical waveforms.
+- Renamed the relaxation category and added a short cue for the existing Play button.
+
+### Atlas Earth · επίσημη έκδοση / stable release
+
+- Added 15 relaxation channels in both applications, for 36 total and 20 in the dedicated relaxation group.
+- Added ten modal instruments and ten procedural texture models. Infinite Meditation changes palettes by section.
+- Balanced playback with fixed per-channel gain, preserved earlier Atlas evidence and added a night display with a sleep timer.
+- Added social link icons, a native image-sharing action with download fallback and optional static SEO configuration.
+- Preserved the existing ranked format. The personal game uses the expanded engine and the existing public ranking keeps its original cohorts.
+
+
+- Shared Atlas composer with 16 additional channels and Universal Orchestra genre transitions.
+- Repeatable score proof algorithm, with verification of previous Orchestra, Ensemble and earlier evidence.
+- Earthquake catalogue requests from EMSC, official Greek information links, bilingual updates and supporters.
+- Local Web Share, QR, download and public channel URLs.
+
 # SEISMORADIO changelog
 
 ## 2.0.2 · 2026-12-04
@@ -36,3 +58,8 @@
 ## Phase 1
 
 Three five-minute reference masters generated offline from seven EarthScope stations spanning a 42-minute window around the 2011 Tohoku earthquake.
+
+### atlas-earth-observatory-20261209-release
+
+- Added the bilingual Greece and Worldwide earthquake map, filters, source status and local cache.
+- Updated the discovery section with the actual music catalogue and Offline guidance.
